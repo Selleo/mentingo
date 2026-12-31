@@ -26,6 +26,8 @@ export class TenantRlsInterceptor implements NestInterceptor {
     "/api/oauth/revoke",
     "/api/mcp",
     "/api/mcp/external-conversations",
+    "/api/csp/policy",
+    "/api/csp/report",
   ]);
 
   constructor(

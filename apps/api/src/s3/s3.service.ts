@@ -157,6 +157,16 @@ export class S3Service {
     );
   }
 
+  /** Origin browsers load signed file URLs from (path-style, so the endpoint's origin). */
+  getPublicOrigin(): string | null {
+    const { endpoint, region } = this.loadS3Config();
+
+    if (endpoint) return endpoint;
+    if (!region) return null;
+
+    return `https://s3.${region}.amazonaws.com`;
+  }
+
   isConfigured(): boolean {
     const config = this.loadS3Config();
     return Boolean(

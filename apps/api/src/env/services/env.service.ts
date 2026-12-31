@@ -327,9 +327,7 @@ export class EnvService {
 
   async getLiveKitConfig() {
     const [url, apiKey, apiSecret] = await Promise.all([
-      this.getEnv("LIVEKIT_URL")
-        .then(({ value }) => value)
-        .catch(() => this.configService.get("livekit.LIVEKIT_URL")),
+      this.getLiveKitUrl(),
 
       this.getEnv("LIVEKIT_API_KEY")
         .then(({ value }) => value)
@@ -345,6 +343,13 @@ export class EnvService {
       apiKey,
       apiSecret,
     };
+  }
+
+  /** The server address alone, for callers that don't need the API key and secret decrypted. */
+  async getLiveKitUrl() {
+    return this.getEnv("LIVEKIT_URL")
+      .then(({ value }) => value)
+      .catch(() => this.configService.get("livekit.LIVEKIT_URL"));
   }
 
   async getLiveKitConfigured() {

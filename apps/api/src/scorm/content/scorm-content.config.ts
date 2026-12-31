@@ -53,6 +53,15 @@ export function getScormContentOrigin(): string {
   return getScormContentUrl().origin;
 }
 
+/** For callers that work without SCORM: null when the origin is unset or invalid, without logging. */
+export function findScormContentOrigin(): string | null {
+  const configuredOrigin = process.env.SCORM_CONTENT_ORIGIN;
+
+  if (configuredOrigin) return parseHttpsOrigin(configuredOrigin)?.origin ?? null;
+
+  return isScormLocalEnvironment() ? SCORM_CONTENT_CONFIG.LOCAL_ORIGIN : null;
+}
+
 export function assertScormContentOriginConfigured(): void {
   getScormContentUrl();
 }

@@ -171,6 +171,8 @@ services:
         VITE_APP_URL: "https://${PREVIEW_WEB_DOMAIN}"
     image: web-preview-pr-${PR_ID}:${VERSION_TAG}
     restart: always
+    environment:
+      CSP_API_URL: "http://api-preview-pr-${PR_ID}:3000"
     depends_on:
       api-preview-pr-${PR_ID}:
         condition: service_started

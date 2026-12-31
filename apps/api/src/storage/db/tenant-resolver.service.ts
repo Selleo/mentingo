@@ -26,6 +26,7 @@ export class TenantResolverService {
     "/api/settings/platform-logo/image": ["GET"],
     "/api/settings/login-background/image": ["GET"],
     "/api/settings/certificate-background/image": ["GET"],
+    "/api/csp/policy": ["GET"],
   };
 
   constructor(

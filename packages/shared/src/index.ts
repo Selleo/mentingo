@@ -73,6 +73,7 @@ export * from "./constants/theme";
 export * from "./constants/tus";
 export * from "./constants/videoAutoplayActions";
 export * from "./constants/videoProviders";
+export * from "./constants/voice-detection";
 export * from "./constants/voiceAction";
 export * from "./constants/voiceModeState";
 export * from "./types/Announcement";

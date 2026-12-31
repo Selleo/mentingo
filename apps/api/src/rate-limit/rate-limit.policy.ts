@@ -10,6 +10,8 @@ export const PHISHING_WEBHOOK_POLICY: ResolvedRateLimitPolicy = {
 
 export const TECHNICAL_PATH_MATCHERS = [
   /^\/api\/healthcheck\/?$/,
+  // Requested by the web container's nginx (one IP) for every page load.
+  /^\/api\/csp\/policy\/?$/,
   /^\/api\/?$/,
   /^\/api\/integration\/?$/,
   /^\/api\/integration-json\/?$/,
