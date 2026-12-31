@@ -8,6 +8,7 @@ import {
 import { AUTH_TOKEN_PURPOSE } from "@repo/shared";
 
 import { SessionService } from "src/auth/session/session.service";
+import { UserLimitExceededException } from "src/auth/session/user-limit-exceeded.exception";
 import { extractToken } from "src/utils/extract-token";
 
 @Injectable()
@@ -32,7 +33,9 @@ export class RefreshTokenGuard implements CanActivate {
       request["refreshToken"] = refreshToken;
 
       return true;
-    } catch {
+    } catch (error) {
+      if (error instanceof UserLimitExceededException) throw error;
+
       throw new ForbiddenException("Invalid refresh token");
     }
   }
