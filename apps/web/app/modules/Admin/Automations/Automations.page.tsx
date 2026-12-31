@@ -164,7 +164,12 @@ export default function AutomationsContent() {
             })}
           >
             {automations.map((automation) => (
-              <AutomationCard key={automation.id} automation={automation} events={events} />
+              <AutomationCard
+                key={automation.id}
+                automation={automation}
+                events={events}
+                canEditWithAi={aiAvailable}
+              />
             ))}
           </ul>
         )}

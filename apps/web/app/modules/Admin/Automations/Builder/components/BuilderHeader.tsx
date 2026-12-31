@@ -25,6 +25,11 @@ import {
 import { Input } from "~/components/ui/input";
 import { Label } from "~/components/ui/label";
 import { cn } from "~/lib/utils";
+import { CreatorDiffText } from "~/modules/LiveCreators/CreatorChanges";
+import { CreatorItemBadge } from "~/modules/LiveCreators/CreatorItemBadge";
+import { useCreatorView } from "~/modules/LiveCreators/creatorViewContext";
+import { useCreatorDiff } from "~/modules/LiveCreators/useCreatorDiff";
+import { creatorItemClassName, useCreatorItem } from "~/modules/LiveCreators/useCreatorItem";
 
 import type { AutomationStatus } from "@repo/shared";
 
@@ -64,6 +69,10 @@ export function BuilderHeader(props: BuilderHeaderProps) {
   const [isSaveMenuOpen, setIsSaveMenuOpen] = useState(false);
   const applyControlsRef = useRef<HTMLDivElement>(null);
   const nameRef = useRef<HTMLInputElement>(null);
+  const { changes } = useCreatorView();
+  const change = changes.find((item) => item.kind === "automation");
+  const draft = useCreatorItem<HTMLDivElement>(change?.id);
+  const diff = useCreatorDiff(change?.id);
   const descriptionRef = useRef<HTMLInputElement>(null);
   const isActive = props.status === AUTOMATION_STATUSES.ENABLED;
   const canSaveDraft = !props.busy && !props.readonly && props.hasUnsavedChanges;
@@ -81,7 +90,13 @@ export function BuilderHeader(props: BuilderHeaderProps) {
   return (
     <header className="shrink-0 border-b bg-white px-4 py-3">
       <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
-        <div className="flex min-w-0 flex-1 items-center gap-2">
+        <div
+          ref={draft.ref}
+          className={cn(
+            "flex min-w-0 flex-1 items-center gap-2 rounded-mds-field border border-transparent",
+            creatorItemClassName(draft),
+          )}
+        >
           <Button
             variant="ghost"
             size="icon"
@@ -120,7 +135,11 @@ export function BuilderHeader(props: BuilderHeaderProps) {
               aria-label={t("automations.name")}
               className="group flex h-8 min-w-0 w-full max-w-full items-center gap-2 rounded border border-transparent px-2 sm:w-[33vw] text-left text-base font-semibold hover:bg-neutral-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none"
             >
-              <span className="truncate">{props.name || t("automations.name")}</span>
+              <span className="truncate">
+                <CreatorDiffText row={diff.row("name")}>
+                  {props.name || t("automations.name")}
+                </CreatorDiffText>
+              </span>
               {!props.readonly && (
                 <Pencil
                   className="size-3 shrink-0 opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
@@ -128,6 +147,11 @@ export function BuilderHeader(props: BuilderHeaderProps) {
                 />
               )}
             </button>
+          )}
+          {change && draft.status === "changed" && (
+            <>
+              <CreatorItemBadge id={change.id} label={props.name} />
+            </>
           )}
         </div>
         <div className="ml-auto flex max-w-full flex-wrap items-center justify-end gap-3">
@@ -306,8 +330,10 @@ export function BuilderHeader(props: BuilderHeaderProps) {
             aria-label={t("automations.descriptionLabel")}
             className="group flex h-5 w-full items-center gap-2 rounded border border-transparent px-2 text-left text-xs leading-none text-neutral-500 hover:bg-neutral-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none"
           >
-            <span className="truncate">
-              {props.description || t("automations.descriptionLabel")}
+            <span className="truncate leading-normal">
+              <CreatorDiffText row={diff.row("description")}>
+                {props.description || t("automations.descriptionLabel")}
+              </CreatorDiffText>
             </span>
             {!props.readonly && (
               <Pencil

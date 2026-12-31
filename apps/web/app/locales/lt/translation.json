@@ -104,12 +104,8 @@
   "liveCreator": {
     "replyNeeded": "DI laukia jūsų atsakymo",
     "noReadinessImpact": "Dabartinis darbuotojų pasirengimas nepasikeis.",
-    "blockedHeading": "Prieš taikydami pataisykite",
-    "revise": "Taisyti pokalbyje",
+    "revise": "Paprašyti DI pataisyti",
     "fixBrief": "Pataisyk juodraštį pagal šias pastabas:",
-    "selectedCount": "Pasirinkta {{selected}} iš {{total}}",
-    "dependencySkipped": "Reikalingas praleistas pakeitimas.",
-    "changes": "Pakeitimai",
     "changesSaved": "Pakeitimai išsaugoti",
     "handoffHistory": "Ankstesnis pokalbis su DI asistentu",
     "mail": {
@@ -123,17 +119,15 @@
     "workspace": {
       "competencies": "Kompetencijų kūrimo įrankis",
       "automations": "Automatizacijų kūrimo įrankis",
-      "competenciesWelcome": "Ką jūsų komanda turėtų mokėti?",
-      "automationsWelcome": "Ką norėtumėte automatizuoti?",
-      "competenciesHint": "Aprašykite pareigas, įgūdį ar kompetencijų katalogo pakeitimą.",
-      "automationsHint": "Aprašykite įvykį, sąlygas ir veiksmą, kurį reikia atlikti.",
-      "competenciesExample": "Sukurk kompetencijų profilį naujam komandos vadovui…",
-      "automationsExample": "Kai besimokančiajam priskiriamas kursas su terminu…",
       "description": "Kurkite privatų juodraštį su DI ir prieš pritaikydami pakeitimus peržiūrėkite jų poveikį.",
       "takeControl": "Perimti valdymą",
       "openChat": "Atverti pokalbį",
       "turnFailed": "Generavimas nutrūko. Juodraštis išliko. Pakartokite užklausą arba aprašykite pakeitimą.",
-      "sourcesFailed": "Nepavyko įkelti priedų."
+      "sourcesFailed": "Nepavyko įkelti priedų.",
+      "competenciesWelcome": "Ką jūsų komanda turėtų mokėti?",
+      "competenciesHint": "Aprašykite pareigas, įgūdį ar kompetencijų katalogo pakeitimą.",
+      "automationsWelcome": "Ką norėtumėte automatizuoti?",
+      "automationsHint": "Aprašykite įvykį, sąlygas ir veiksmą, kurį reikia atlikti."
     },
     "entry": {
       "handoff": {
@@ -149,24 +143,18 @@
     "templateScope": "Šablono pakeitimų taikymas",
     "templateCopy": "Šiai automatizacijai naudoti kopiją",
     "templateShared": "Redaguoti bendrinamą šabloną",
-    "draftSaving": "Saugomas privatus juodraštis…",
     "draftSaveFailed": "Nepavyko išsaugoti paskutinio pakeitimo",
-    "applyGuidance": "Peržiūrėkite juodraštį ir pakeitimų poveikį. Kai būsite pasiruošę, pritaikykite pasirinktus pakeitimus.",
+    "applyGuidance": "Peržiūrėkite juodraštį ir pakeitimų poveikį. Kai būsite pasiruošę, pritaikykite pakeitimus.",
     "reconnect": "Ryšys nutrūko. Rodomas paskutinis gautas juodraštis.",
     "confirmShared": "Taikyti {{name}} pakeitimus šioms automatizacijoms: {{automations}}",
-    "field": "Laukas",
-    "before": "Dabar",
-    "after": "Siūloma",
     "deletionImpact": "Įrodymai: {{evidence}} · Istorija: {{history}} · Priedai: {{attachments}} · Pasiekimai: {{achievements}}",
     "open": "Atverti DI kūrimo įrankį",
     "prompt": "Aprašykite pakeitimą…",
     "generate": "Generuoti",
     "writing": "DI rašo…",
-    "preview": "Peržiūrėti poveikį",
-    "apply": "Taikyti pasirinktus pakeitimus",
+    "apply": "Taikyti pakeitimus",
     "fileHint": "PDF, DOCX, XLSX, TXT, MD · 8 MB",
     "mapping": "Aprašykite stulpelių susiejimą",
-    "conversation": "Pokalbis",
     "you": "Jūs",
     "review": "Peržiūrėti pakeitimus",
     "failed": "Užklausa nepavyko. Patikrinkite juodraštį ir bandykite dar kartą.",
@@ -179,12 +167,116 @@
     "kind": {
       "category": "Kategorija",
       "competency": "Kompetencija",
-      "profile": "Pareigybės profilis",
+      "profile": "Kompetencijų profilis",
       "settings": "Nuostatos",
       "automation": "Automatizacija",
       "step": "Žingsnis",
       "emailTemplate": "Laiško šablonas"
-    }
+    },
+    "status": {
+      "new": "Nauja",
+      "changed": "Pakeista",
+      "removed": "Bus pašalinta",
+      "writing": "DI rašo"
+    },
+    "ask": {
+      "action": "Paprašyti DI pakeisti „{{name}}“",
+      "subject": "Apie: {{name}}",
+      "instruction": "Apie „{{name}}“: {{instruction}}",
+      "clear": "Pašalinti nuorodą į šį elementą",
+      "placeholder": "Parašykite, ką DI turi pakeisti…",
+      "send": "Siųsti užklausą",
+      "ownRequest": "Paspauskite „Enter“, kad išsiųstumėte savo užklausą.",
+      "actions": {
+        "shorten": "Sutrumpinti",
+        "friendly": "Naudoti draugiškesnį toną",
+        "formal": "Parašyti oficialiau",
+        "subjectLine": "Pasiūlyti geresnę temą",
+        "proofread": "Ištaisyti rašybą ir gramatiką",
+        "explain": "Paaiškinti, ką tai daro",
+        "improve": "Pasiūlyti patobulinimą",
+        "rename": "Pasiūlyti aiškesnį pavadinimą",
+        "describe": "Parašyti trumpą aprašymą",
+        "observable": "Padaryti sąlygas lengviau stebimas",
+        "addLevel": "Pridėti aukštesnį lygį",
+        "addCompetencies": "Pasiūlyti trūkstamas kompetencijas",
+        "checkLevels": "Patikrinti reikalaujamus lygius"
+      }
+    },
+    "progress": {
+      "follow": "Sekti DI"
+    },
+    "starters": {
+      "title": "Pradėkite nuo pavyzdžio",
+      "automations": {
+        "create": {
+          "first": "Kai besimokantysis priskiriamas kursui, išsiųsk jam trumpą sveikinimo laišką su nuoroda.",
+          "second": "Kai baigiasi sertifikato galiojimas, primink darbuotojui jį atnaujinti.",
+          "third": "Kai besimokantysis neaktyvus 14 dienų, išsiųsk draugišką priminimą."
+        },
+        "edit": {
+          "first": "Sutrumpink laišką ir suteik jam draugiškesnį toną.",
+          "second": "Pasiūlyk aiškesnę laiško temą.",
+          "third": "Paaiškink, ką daro ši automatizacija ir ką būtų galima patobulinti."
+        }
+      },
+      "competencies": {
+        "create": {
+          "first": "Sukurk kompetencijų profilį naujam komandos vadovui.",
+          "second": "Sukurk krautuvo vairuotojo profilį, kuriam reikia saugos dokumentų.",
+          "third": "Pasiūlyk klientų aptarnavimo kompetencijas ir sugrupuok jas į kategorijas."
+        },
+        "edit": {
+          "first": "Pridėk aukštesnį lygį su aiškiomis sąlygomis.",
+          "second": "Perrašyk sąlygas taip, kad jos apibūdintų pastebimą elgesį.",
+          "third": "Sutrumpink aprašymus ir vartok paprastesnę kalbą."
+        }
+      }
+    },
+    "reviewing": {
+      "placement": "Vieta eigoje",
+      "otherSettings": "Kiti nustatymai",
+      "detailsChanged": "Pasikeitė šio elemento nustatymai.",
+      "confirmTitle": "Reikia jūsų patvirtinimo",
+      "anotherItem": "Kitas elementas",
+      "unknownIssue": "Šiame juodraštyje reikia kai ką pataisyti.",
+      "selectedPerson": "pasirinktą asmenį",
+      "applying": "Taikomi pakeitimai…",
+      "applyNote": {
+        "newAutomation": "Automatizacija bus sukurta išjungta. Įjungsite ją, kai būsite pasiruošę.",
+        "automations": "Jei ši automatizacija įjungta, pritaikius pakeitimus ji iškart veiks naujai.",
+        "competencies": "Pakeitimai iškart įsigalios visoje organizacijoje."
+      },
+      "verdict": {
+        "checking": "Tikrinami pakeitimai…",
+        "failed": "Nepavyko patikrinti pakeitimų",
+        "failedDescription": "Juodraštis išsaugotas, niekas nebuvo pritaikyta.",
+        "ready": "Pakeitimus galima pritaikyti",
+        "blocked": "Pataisykite prieš pritaikydami"
+      },
+      "missingConfirmations_one": "Trūksta {{count}} patvirtinimo.",
+      "missingConfirmations_few": "Trūksta {{count}} patvirtinimų.",
+      "missingConfirmations_many": "Trūksta {{count}} patvirtinimo.",
+      "missingConfirmations_other": "Trūksta {{count}} patvirtinimų.",
+      "itemBlocked": "„{{name}}“ negalima išsaugoti tokio, koks parengtas. Šis elementas tuo metu buvo pakeistas arba pašalintas, arba laukia patvirtinimo. Paprašykite DI pašalinti jį iš juodraščio ir pritaikykite kitus pakeitimus."
+    },
+    "bar": {
+      "previous": "Ankstesnis pakeitimas",
+      "next": "Kitas pakeitimas",
+      "apply": "Taikyti",
+      "count_one": "{{count}} pakeitimas",
+      "count_few": "{{count}} pakeitimai",
+      "count_many": "{{count}} pakeitimo",
+      "count_other": "{{count}} pakeitimų",
+      "position": "{{current}} iš {{total}}",
+      "writing": "Rašoma: {{name}}",
+      "hideConversation": "Slėpti pokalbį",
+      "close": "Uždaryti DI. Jūsų juodraštis bus išsaugotas."
+    },
+    "changes": {
+      "showAll": "Rodyti visus ({{count}})"
+    },
+    "answer": "Parašykite atsakymą…"
   },
   "courseRepetition": {
     "lessonProgress": "Kartojimas: {{completed}} iš {{total}} pamokų",
@@ -8700,7 +8792,8 @@
     "card": {
       "when": "Kai",
       "then": "Tada",
-      "active": "{{name}}: aktyvi"
+      "active": "{{name}}: aktyvi",
+      "if": "Jei"
     }
   },
   "automationBuilder": {

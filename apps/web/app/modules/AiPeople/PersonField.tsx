@@ -16,9 +16,21 @@ type Props = Omit<TextareaProps, "onChange" | "value"> & {
   value: string;
   onValueChange: (value: string) => void;
   onPendingChange?: (pending: boolean) => void;
+  /** Shown while the field has focus, instead of the hint about selecting people. */
+  focusedPlaceholder?: string;
 };
 export const PersonField = forwardRef<HTMLTextAreaElement, Props>(function PersonField(
-  { value, onValueChange, onPendingChange, onKeyDown, onSelect, onFocus, onBlur, ...props },
+  {
+    value,
+    onValueChange,
+    onPendingChange,
+    onKeyDown,
+    onSelect,
+    onFocus,
+    onBlur,
+    focusedPlaceholder,
+    ...props
+  },
   ref,
 ) {
   const { t } = useTranslation();
@@ -137,7 +149,11 @@ export const PersonField = forwardRef<HTMLTextAreaElement, Props>(function Perso
   const field = (
     <Textarea
       {...props}
-      placeholder={focused && selection?.available ? t("aiPerson.hint") : props.placeholder}
+      placeholder={
+        focused && selection?.available
+          ? (focusedPlaceholder ?? t("aiPerson.hint"))
+          : props.placeholder
+      }
       aria-describedby={describedBy}
       className={cn(
         props.className,

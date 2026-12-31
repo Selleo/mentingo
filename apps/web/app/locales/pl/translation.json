@@ -104,12 +104,8 @@
   "liveCreator": {
     "replyNeeded": "AI czeka na Twoją odpowiedź",
     "noReadinessImpact": "Gotowość obecnych pracowników pozostanie bez zmian.",
-    "blockedHeading": "Przed zapisem potrzebne są poprawki",
-    "revise": "Popraw w rozmowie",
+    "revise": "Poproś AI o poprawkę",
     "fixBrief": "Popraw szkic, uwzględniając poniższe uwagi:",
-    "selectedCount": "Wybrano {{selected}} z {{total}}",
-    "dependencySkipped": "Wymaga pominiętej zmiany.",
-    "changes": "Zmiany",
     "changesSaved": "Zmiany zapisane",
     "handoffHistory": "Wcześniejsza rozmowa z asystentem AI",
     "mail": {
@@ -123,17 +119,15 @@
     "workspace": {
       "competencies": "Kreator kompetencji",
       "automations": "Kreator automatyzacji",
-      "competenciesWelcome": "Co powinien umieć Twój zespół?",
-      "automationsWelcome": "Co chcesz zautomatyzować?",
-      "competenciesHint": "Opisz rolę, umiejętność lub zmianę w katalogu kompetencji.",
-      "automationsHint": "Opisz zdarzenie wyzwalające, warunki i działanie do wykonania.",
-      "competenciesExample": "Utwórz profil kompetencji dla nowego lidera zespołu…",
-      "automationsExample": "Gdy uczestnik otrzyma kurs z terminem ukończenia…",
       "description": "Pracuj z AI nad prywatnym szkicem i sprawdź wpływ zmian przed ich zastosowaniem.",
       "takeControl": "Przejmij kontrolę",
       "openChat": "Otwórz rozmowę z kreatorem",
       "turnFailed": "Generowanie zostało przerwane. Szkic jest dostępny. Ponów polecenie lub opisz zmianę.",
-      "sourcesFailed": "Nie udało się wczytać załączników."
+      "sourcesFailed": "Nie udało się wczytać załączników.",
+      "competenciesWelcome": "Co powinien umieć Twój zespół?",
+      "competenciesHint": "Opisz rolę, umiejętność lub zmianę w katalogu kompetencji.",
+      "automationsWelcome": "Co chcesz zautomatyzować?",
+      "automationsHint": "Opisz zdarzenie wyzwalające, warunki i działanie do wykonania."
     },
     "entry": {
       "handoff": {
@@ -149,24 +143,18 @@
     "templateScope": "Zakres zmian szablonu",
     "templateCopy": "Użyj kopii w tej automatyzacji",
     "templateShared": "Edytuj wspólny szablon",
-    "draftSaving": "Zapisywanie prywatnego szkicu…",
     "draftSaveFailed": "Nie udało się zapisać ostatniej zmiany",
-    "applyGuidance": "Sprawdź szkic i zobacz, jaki wpływ będą miały zmiany. Następnie zastosuj wybrane zmiany.",
+    "applyGuidance": "Sprawdź szkic i zobacz, jaki wpływ będą miały zmiany. Następnie zastosuj zmiany.",
     "reconnect": "Połączenie przerwane. Wyświetlamy ostatnio odebrany szkic.",
     "confirmShared": "Zastosuj zmiany w {{name}} w automatyzacjach: {{automations}}",
-    "field": "Pole",
-    "before": "Obecnie",
-    "after": "Propozycja",
     "deletionImpact": "Dowody: {{evidence}} · Historia: {{history}} · Załączniki: {{attachments}} · Osiągnięcia: {{achievements}}",
     "open": "Otwórz kreator AI",
     "prompt": "Opisz zmianę…",
     "generate": "Generuj",
     "writing": "AI pisze…",
-    "preview": "Sprawdź wpływ",
-    "apply": "Zastosuj wybrane zmiany",
+    "apply": "Zastosuj zmiany",
     "fileHint": "PDF, DOCX, XLSX, TXT, MD · 8 MB",
     "mapping": "Opisz, jak przypisać te kolumny",
-    "conversation": "Rozmowa",
     "you": "Ty",
     "review": "Przejrzyj zmiany",
     "failed": "Nie udało się wykonać żądania. Sprawdź szkic i spróbuj ponownie.",
@@ -179,12 +167,116 @@
     "kind": {
       "category": "Kategoria",
       "competency": "Kompetencja",
-      "profile": "Profil stanowiska",
+      "profile": "Profil kompetencji",
       "settings": "Ustawienia",
       "automation": "Automatyzacja",
       "step": "Krok",
       "emailTemplate": "Szablon wiadomości"
-    }
+    },
+    "status": {
+      "new": "Nowe",
+      "changed": "Zmienione",
+      "removed": "Do usunięcia",
+      "writing": "AI pisze"
+    },
+    "ask": {
+      "action": "Poproś AI o zmianę „{{name}}”",
+      "subject": "Dotyczy: {{name}}",
+      "instruction": "Dotyczy „{{name}}”: {{instruction}}",
+      "clear": "Usuń odniesienie do tego elementu",
+      "placeholder": "Napisz, co AI ma zmienić…",
+      "send": "Wyślij polecenie",
+      "ownRequest": "Naciśnij Enter, aby wysłać własne polecenie.",
+      "actions": {
+        "shorten": "Skróć",
+        "friendly": "Użyj bardziej przyjaznego tonu",
+        "formal": "Napisz bardziej formalnie",
+        "subjectLine": "Zaproponuj lepszy temat",
+        "proofread": "Popraw pisownię i gramatykę",
+        "explain": "Wyjaśnij, co to robi",
+        "improve": "Zaproponuj ulepszenie",
+        "rename": "Zaproponuj jaśniejszą nazwę",
+        "describe": "Napisz krótki opis",
+        "observable": "Ułatw obserwację warunków",
+        "addLevel": "Dodaj wyższy poziom",
+        "addCompetencies": "Zaproponuj brakujące kompetencje",
+        "checkLevels": "Sprawdź wymagane poziomy"
+      }
+    },
+    "progress": {
+      "follow": "Śledź AI"
+    },
+    "starters": {
+      "title": "Zacznij od przykładu",
+      "automations": {
+        "create": {
+          "first": "Gdy uczestnik zostanie przypisany do kursu, wyślij mu krótką wiadomość powitalną z linkiem.",
+          "second": "Gdy certyfikat niedługo wygaśnie, przypomnij pracownikowi o jego odnowieniu.",
+          "third": "Gdy uczestnik jest nieaktywny od 14 dni, wyślij mu życzliwe przypomnienie."
+        },
+        "edit": {
+          "first": "Skróć wiadomość i nadaj jej życzliwszy ton.",
+          "second": "Zaproponuj jaśniejszy temat wiadomości.",
+          "third": "Wyjaśnij, co robi ta automatyzacja i co można w niej poprawić."
+        }
+      },
+      "competencies": {
+        "create": {
+          "first": "Utwórz profil kompetencji dla nowego lidera zespołu.",
+          "second": "Utwórz profil operatora wózka widłowego, który wymaga dokumentów BHP.",
+          "third": "Zaproponuj kompetencje dla obsługi klienta i pogrupuj je w kategorie."
+        },
+        "edit": {
+          "first": "Dodaj wyższy poziom z jasnymi warunkami.",
+          "second": "Przeredaguj warunki tak, aby opisywały zachowania, które można zaobserwować.",
+          "third": "Skróć opisy i użyj prostszego języka."
+        }
+      }
+    },
+    "reviewing": {
+      "placement": "Miejsce w przebiegu",
+      "otherSettings": "Pozostałe ustawienia",
+      "detailsChanged": "Zmieniły się ustawienia tego elementu.",
+      "confirmTitle": "Wymaga Twojego potwierdzenia",
+      "anotherItem": "Inny element",
+      "unknownIssue": "Coś w tym szkicu wymaga poprawy.",
+      "selectedPerson": "wybraną osobę",
+      "applying": "Zastosowywanie zmian…",
+      "applyNote": {
+        "newAutomation": "Automatyzacja powstanie jako wyłączona. Włączysz ją, gdy zechcesz.",
+        "automations": "Jeśli ta automatyzacja jest włączona, zacznie działać po nowemu od razu po zastosowaniu zmian.",
+        "competencies": "Zmiany zaczną obowiązywać od razu w całej organizacji."
+      },
+      "verdict": {
+        "checking": "Sprawdzanie zmian…",
+        "failed": "Nie udało się sprawdzić zmian",
+        "failedDescription": "Szkic jest bezpieczny i nic nie zostało zastosowane.",
+        "ready": "Zmiany można zastosować",
+        "blocked": "Popraw to przed zastosowaniem"
+      },
+      "missingConfirmations_one": "Brakuje jeszcze {{count}} potwierdzenia.",
+      "missingConfirmations_few": "Brakuje jeszcze {{count}} potwierdzeń.",
+      "missingConfirmations_many": "Brakuje jeszcze {{count}} potwierdzeń.",
+      "missingConfirmations_other": "Brakuje jeszcze {{count}} potwierdzenia.",
+      "itemBlocked": "Nie można zapisać „{{name}}” w tej wersji. Ten element został w międzyczasie zmieniony lub usunięty albo czeka na zatwierdzenie. Poproś AI o usunięcie go ze szkicu, a potem zastosuj pozostałe zmiany."
+    },
+    "bar": {
+      "previous": "Poprzednia zmiana",
+      "next": "Następna zmiana",
+      "apply": "Zastosuj",
+      "count_one": "{{count}} zmiana",
+      "count_few": "{{count}} zmiany",
+      "count_many": "{{count}} zmian",
+      "count_other": "{{count}} zmiany",
+      "position": "{{current}} z {{total}}",
+      "writing": "Piszę: {{name}}",
+      "hideConversation": "Ukryj rozmowę",
+      "close": "Zamknij AI. Wersja robocza zostanie zachowana."
+    },
+    "changes": {
+      "showAll": "Pokaż wszystkie ({{count}})"
+    },
+    "answer": "Napisz odpowiedź…"
   },
   "courseRepetition": {
     "lessonProgress": "Powtarzanie: {{completed}} z {{total}} lekcji",
@@ -8765,7 +8857,8 @@
     "card": {
       "when": "Gdy",
       "then": "Wtedy",
-      "active": "{{name}}: aktywna"
+      "active": "{{name}}: aktywna",
+      "if": "Jeśli"
     }
   },
   "automationBuilder": {

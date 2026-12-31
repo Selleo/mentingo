@@ -2,11 +2,13 @@ import { useQuery } from "@tanstack/react-query";
 
 import { ApiClient } from "~/api/api-client";
 import { queryClient } from "~/api/queryClient";
+import { appendTurnEvents } from "~/modules/LiveCreators/creatorTurnChanges";
 import { replayCreatorEvents } from "~/modules/LiveCreators/liveCreatorDraft";
 
-import { sessionKey } from "./keys";
+import { sessionKey, turnChangesKey } from "./keys";
 import { creatorItem, creatorSnapshot } from "./response";
 
+import type { CreatorTurnChanges } from "~/modules/LiveCreators/creatorTurnChanges";
 import type {
   LiveCreatorDomain,
   LiveCreatorSnapshot,
@@ -25,13 +27,15 @@ export function useCreatorSession(domain: LiveCreatorDomain, id: string) {
             afterSequence: before.sequence,
           })
         ).data.data;
-        next = replayCreatorEvents(
-          before,
-          page.events.map((event) => ({
-            ...event,
-            item: event.item ? creatorItem(event.item) : undefined,
-          })),
+        const events = page.events.map((event) => ({
+          ...event,
+          item: event.item ? creatorItem(event.item) : undefined,
+        }));
+        queryClient.setQueryData<CreatorTurnChanges>(
+          turnChangesKey(domain, id),
+          (log) => log && appendTurnEvents(log, events),
         );
+        next = replayCreatorEvents(before, events);
       }
       next ??= creatorSnapshot(
         (await ApiClient.api.liveCreatorsControllerGetCreatorSession(domain, id)).data.data,

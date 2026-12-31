@@ -129,6 +129,63 @@ describe("CompetenciesCreatorService", () => {
       },
     );
   });
+  it("keeps the saved verifiers of a competency when the draft leaves them out", async () => {
+    const { service, native, sdk } = setup();
+    const level = (conditions: unknown[]) => [{ id: "beginner", name: "Beginner", conditions }];
+    const condition = (id: string, more = {}) => ({
+      id,
+      kind: "observation",
+      description: id,
+      ...more,
+    });
+    const [saved, added] = [randomUUID(), randomUUID()];
+    sdk.catalog.mockResolvedValue(
+      page([
+        {
+          ...competency.value,
+          id: competency.id,
+          revision: 4,
+          levels: level(
+            ["omitted", "replaced", "cleared"].map((id) => condition(id, { verifierIds: [saved] })),
+          ),
+        },
+      ]),
+    );
+    const draft: CreatorItem = {
+      ...competency,
+      baseRevision: 4,
+      value: {
+        ...competency.value,
+        levels: level([
+          condition("omitted"),
+          condition("replaced", { verifierIds: [added] }),
+          condition("cleared", { verifierIds: [] }),
+          condition("new"),
+        ]),
+      },
+    };
+    await service.preview(actor, [draft], "en");
+    const { operations } = sdk.previewConfiguration.mock.calls[0][1];
+    expect(operations[0].command.value.levels).toEqual(
+      level([
+        condition("omitted", { verifierIds: [saved] }),
+        condition("replaced", { verifierIds: [added] }),
+        condition("cleared", { verifierIds: [] }),
+        condition("new"),
+      ]),
+    );
+    expect(native.validateConfigurationReferences).toHaveBeenCalledWith(actor, "en", [
+      operations[0].command,
+    ]);
+    await service.apply(actor, [draft], "en", {
+      applicationId: randomUUID(),
+      previewToken: "preview",
+      expectedRevision: 5,
+      confirmedDeletionIds: [],
+      confirmedVerifierIds: [],
+    });
+    expect(sdk.applyConfiguration.mock.calls[0][1].operations).toEqual(operations);
+  });
   it("recovers a committed plugin receipt even if a course or verifier was archived afterwards", async () => {
     const { service, sdk, native } = setup();
     const input = {

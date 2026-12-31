@@ -15,9 +15,14 @@ import { EmailTemplateBlocks } from "~/modules/Admin/EmailTemplates/components/E
 import { EmailTemplateTextField } from "~/modules/Admin/EmailTemplates/components/EmailTemplateTextField";
 import { useLanguageStore } from "~/modules/Dashboard/Settings/Language/LanguageStore";
 
+import { CreatorChanges, CreatorDiffText } from "./CreatorChanges";
 import { CreatorCursor } from "./CreatorCursor";
+import { CreatorItemBadge } from "./CreatorItemBadge";
+import { CreatorItemControls } from "./CreatorItemControls";
 import { templateOption } from "./creatorTemplateOptions";
 import { useLiveCreator } from "./liveCreatorContext";
+import { useCreatorDiff } from "./useCreatorDiff";
+import { creatorItemClassName, useCreatorItem } from "./useCreatorItem";
 
 import type { LiveCreatorItem } from "./liveCreator.types";
 import type {
@@ -83,6 +88,8 @@ type Props = {
 export function CreatorEmail({ item, onOpen, href, onBack, savedVariables, embedded }: Props) {
   const { t } = useTranslation();
   const session = useLiveCreator();
+  const draft = useCreatorItem<HTMLElement>(item.id);
+  const diff = useCreatorDiff(item.id);
   const uiLanguage = useLanguageStore((state) => state.language);
   const templates = useAutomationTemplates();
   const existing = templates.data?.some(
@@ -210,15 +217,20 @@ export function CreatorEmail({ item, onOpen, href, onBack, savedVariables, embed
       }}
     />
   );
+  const subjectDiff = diff.row(`subject:${language}`);
+  const contentDiff = diff.row(`content:${language}`);
+  const bodyDiff = contentDiff?.detailsOnly ? undefined : contentDiff;
   if (preview)
     return (
       <article
+        ref={draft.ref}
         aria-label={title}
         className={cn(
-          "overflow-hidden bg-white text-neutral-900",
+          "group/ai overflow-hidden bg-white text-neutral-900",
           embedded
             ? "border-t border-neutral-100"
             : "rounded-xl border border-neutral-200 shadow-sm",
+          creatorItemClassName(draft),
         )}
       >
         <div className="flex items-start gap-2.5 border-b border-neutral-100 px-3.5 py-3">
@@ -226,15 +238,21 @@ export function CreatorEmail({ item, onOpen, href, onBack, savedVariables, embed
             <Mail className="size-4" aria-hidden="true" />
           </span>
           <div className="min-w-0 flex-1">
-            <span className="text-xs text-neutral-600">{t("liveCreator.kind.emailTemplate")}</span>
+            <span className="flex flex-wrap items-center gap-mds-8 text-xs text-mds-text-muted">
+              {t("liveCreator.kind.emailTemplate")}
+              <CreatorItemBadge id={item.id} label={title} />
+            </span>
             <p className="break-words text-sm font-semibold leading-5">{title}</p>
           </div>
+          <CreatorItemControls id={item.id} label={title} />
           {path?.includes("name") && <CreatorCursor itemId={item.id} field="name" />}
         </div>
         <dl className="px-3.5 py-3">
           <dt className="text-xs text-neutral-600">{t("emailTemplates.ui.subject")}</dt>
           <dd className="mt-1 break-words text-sm font-medium leading-5">
-            {subject || t("liveCreator.mail.noSubject")}{" "}
+            <CreatorDiffText row={subjectDiff}>
+              {subject || t("liveCreator.mail.noSubject")}
+            </CreatorDiffText>{" "}
             {path?.includes("subject") && <CreatorCursor itemId={item.id} field="subject" />}
           </dd>
         </dl>
@@ -248,7 +266,11 @@ export function CreatorEmail({ item, onOpen, href, onBack, savedVariables, embed
             aria-label={t("liveCreator.mail.body")}
             className="max-h-52 overflow-auto overscroll-contain border-y border-neutral-100 bg-neutral-50 focus-visible:outline-primary-500"
           >
-            <div className="creator-mail-miniature">{body(true)}</div>
+            {bodyDiff ? (
+              <CreatorChanges rows={[bodyDiff]} className="bg-white px-3.5 py-3" />
+            ) : (
+              <div className="creator-mail-miniature">{body(true)}</div>
+            )}
           </div>
         ) : (
           <p className="border-y border-neutral-100 bg-neutral-50 px-3.5 py-5 text-sm text-neutral-600">
@@ -260,6 +282,10 @@ export function CreatorEmail({ item, onOpen, href, onBack, savedVariables, embed
             {writingBody && <CreatorCursor itemId={item.id} field="content" />}
           </p>
         )}
+        <CreatorChanges
+          rows={diff.rowsExcept([`subject:${language}`, `content:${language}`])}
+          className="px-3.5 py-3"
+        />
         <div className="px-2 py-1">
           <Button
             variant="ghost"

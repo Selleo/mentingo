@@ -26,11 +26,11 @@ export function creatorItemPresentation(item: LiveCreatorItem) {
     case "emailTemplate":
       return { order: 4, icon: Mail, caption: "liveCreator.kind.emailTemplate" };
     case "category":
-      return { order: 0, icon: Tags, caption: "liveCreator.kind.category" };
+      return { order: 1, icon: Tags, caption: "liveCreator.kind.category" };
     case "competency":
-      return { order: 1, icon: Signpost, caption: "liveCreator.kind.competency" };
+      return { order: 2, icon: Signpost, caption: "liveCreator.kind.competency" };
     case "profile":
-      return { order: 2, icon: BriefcaseBusiness, caption: "liveCreator.kind.profile" };
+      return { order: 0, icon: BriefcaseBusiness, caption: "liveCreator.kind.profile" };
     case "settings":
       return { order: 3, icon: Settings2, caption: "liveCreator.kind.settings" };
   }

@@ -3,6 +3,8 @@ import { Plus } from "lucide-react";
 import { Pagination } from "~/components/Pagination/Pagination";
 import { SearchInput } from "~/components/SearchInput/SearchInput";
 import { Button } from "~/components/ui/button";
+import { useLiveCreator } from "~/modules/LiveCreators/liveCreatorContext";
+import { useAiCreatorAvailable } from "~/modules/LiveCreators/useAiCreatorAvailable";
 
 import { COMPETENCIES_HANDLES } from "../../../../e2e/data/competencies/handles";
 import { CompetenciesEmpty, CompetenciesError, CompetenciesLoading } from "../CompetenciesStates";
@@ -33,6 +35,8 @@ export function CompetenciesCatalog({ onEdit, onCreate }: CompetenciesCatalogPro
     totalItems,
     hasFilters,
   } = useCompetenciesCatalog();
+  const aiAvailable = useAiCreatorAvailable("competencies");
+  const canEditWithAi = !useLiveCreator() && aiAvailable;
   if (query.isPending) return <CompetenciesLoading label={t("competencies.loading")} />;
   if (query.isError)
     return (
@@ -104,6 +108,7 @@ export function CompetenciesCatalog({ onEdit, onCreate }: CompetenciesCatalogPro
         <CompetencyCategorySection
           key={group.categoryId ?? UNCATEGORIZED_FILTER}
           group={group}
+          canEditWithAi={canEditWithAi}
           onEdit={onEdit}
         />
       ))}

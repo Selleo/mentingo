@@ -16,9 +16,13 @@ import {
   DialogTitle,
 } from "~/components/ui/dialog";
 import { cn } from "~/lib/utils";
-import { CreatorCursor } from "~/modules/LiveCreators/CreatorCursor";
+import { CreatorChanges } from "~/modules/LiveCreators/CreatorChanges";
 import { CreatorEmail } from "~/modules/LiveCreators/CreatorEmail";
+import { CreatorItemBadge } from "~/modules/LiveCreators/CreatorItemBadge";
+import { CreatorItemControls } from "~/modules/LiveCreators/CreatorItemControls";
 import { useLiveCreator } from "~/modules/LiveCreators/liveCreatorContext";
+import { useCreatorDiff, useNewRecipients } from "~/modules/LiveCreators/useCreatorDiff";
+import { creatorItemClassName, useCreatorItem } from "~/modules/LiveCreators/useCreatorItem";
 
 import { AddNodePicker } from "./AddNodePicker";
 import { AutomationNodeIcon } from "./automationIcons";
@@ -98,6 +102,9 @@ export function CanvasNode(props: CanvasNodeProps) {
             item.operation !== "delete",
         )
       : undefined;
+  const { ref, active, highlighted } = useCreatorItem<HTMLDivElement>(node.id);
+  const { rowsExcept } = useCreatorDiff(node.id);
+  const newRecipients = useNewRecipients(node.id);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const children = workflow.steps
     .filter((step) => step.parentId === node.id)
@@ -123,7 +130,7 @@ export function CanvasNode(props: CanvasNodeProps) {
   return (
     <>
       <div className="flex select-none flex-col items-center [--connector-color:theme(colors.neutral.400)]">
-        <div className="relative">
+        <div ref={ref} className="relative">
           <Card
             className={cn(
               "group w-80 overflow-hidden border-neutral-200 bg-white shadow-sm transition-colors hover:border-neutral-300",
@@ -131,9 +138,10 @@ export function CanvasNode(props: CanvasNodeProps) {
                 "ring-1 ring-primary/40 ring-inset": selectedId === node.id,
                 "ring-2 ring-primary/40 ring-inset": isOver,
               },
+              creatorItemClassName({ active, highlighted }),
             )}
           >
-            <div ref={setNodeRef} className="flex items-center gap-2 pr-3">
+            <div ref={setNodeRef} className="group/ai flex items-center gap-2 pr-3">
               <button
                 type="button"
                 className="flex min-w-0 flex-1 items-center gap-2 px-3 py-2.5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:ring-inset"
@@ -159,9 +167,14 @@ export function CanvasNode(props: CanvasNodeProps) {
                 </span>
                 <span className="min-w-0 flex-1 break-words text-sm font-medium">
                   {renderNodeLabel()}
+                  {newRecipients?.after && (
+                    <span className="mt-mds-4 block text-xs font-normal text-mds-text-muted">
+                      {newRecipients.label}: {newRecipients.after}
+                    </span>
+                  )}
                 </span>
-                <CreatorCursor itemId={node.id} />
               </button>
+              <CreatorItemControls id={node.id} label={labelFor(node)} />
               <Button
                 variant="ghost"
                 size="icon"
@@ -176,6 +189,8 @@ export function CanvasNode(props: CanvasNodeProps) {
                 <Trash2 className="size-3.5 text-error-600" />
               </Button>
             </div>
+            <CreatorItemBadge id={node.id} label={labelFor(node)} className="mb-3 ml-[3.25rem]" />
+            <CreatorChanges rows={rowsExcept([])} className="px-3 pb-3" />
             {templateRef &&
               (draftEmail ? (
                 <CreatorEmail

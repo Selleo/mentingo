@@ -21,7 +21,7 @@ export default function NavigationWrapper() {
 
   return (
     <div
-      className={cn("flex h-screen flex-col", {
+      className={cn("group/frame flex h-screen flex-col xl:has-[[data-creator-panel]]:pr-[26rem]", {
         "has-mobile-tab-bar": hasMobileTabBar,
         "min-h-screen border-2 border-warning-600": currentUser?.isSupportMode,
       })}

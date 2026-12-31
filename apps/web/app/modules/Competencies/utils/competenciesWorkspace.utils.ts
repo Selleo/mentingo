@@ -13,6 +13,7 @@ import { COMPETENCIES_HANDLES } from "../../../../e2e/data/competencies/handles"
 
 import type { CompetenciesSummary } from "../competencies.types";
 import type { TFunction } from "i18next";
+import type { LiveCreatorItem } from "~/modules/LiveCreators/liveCreator.types";
 
 export type Capabilities = { canManage: boolean; canPlan: boolean };
 
@@ -35,6 +36,7 @@ export type WorkspaceTabItem = {
   icon: LucideIcon;
   testId: string;
   count?: number;
+  changeCount?: number;
 };
 
 export const WORKSPACE_SEARCH_PARAMS = {
@@ -45,16 +47,6 @@ export const WORKSPACE_SEARCH_PARAMS = {
 
 export type WorkspaceSearchParam =
   (typeof WORKSPACE_SEARCH_PARAMS)[keyof typeof WORKSPACE_SEARCH_PARAMS];
-
-/** Tabs that edit the configuration, where an AI creator draft stays open. */
-const CONFIGURATION_TABS: readonly WorkspaceTab[] = [
-  WORKSPACE_TABS.CATALOG,
-  WORKSPACE_TABS.TRACKS,
-  WORKSPACE_TABS.SETUP,
-];
-
-export const isConfigurationTab = (tab: string) =>
-  CONFIGURATION_TABS.some((configurationTab) => configurationTab === tab);
 
 /** `?tab=setup&section=…` links from when the catalogue and profiles were sections of Setup. */
 const LEGACY_SETUP_SECTION_TABS: Record<string, WorkspaceTab> = {
@@ -84,14 +76,29 @@ export function parseWorkspaceTab(
     .otherwise(() => defaultTab);
 }
 
+/** The tab where a draft element shows. A category heads its competencies when AI drafts any. */
+export function getDraftItemTab(item: LiveCreatorItem, items: LiveCreatorItem[]): WorkspaceTab {
+  return match(item.kind)
+    .with("profile", () => WORKSPACE_TABS.TRACKS)
+    .with("settings", () => WORKSPACE_TABS.SETUP)
+    .with("category", () =>
+      items.some(({ kind, value }) => kind === "competency" && value.categoryId === item.id)
+        ? WORKSPACE_TABS.CATALOG
+        : WORKSPACE_TABS.SETUP,
+    )
+    .otherwise(() => WORKSPACE_TABS.CATALOG);
+}
+
 export function getWorkspacePresentation(
   capabilities: Capabilities,
   summary: CompetenciesSummary,
   tab: WorkspaceTab,
   t: TFunction,
+  /** Elements an open AI draft changes. */
+  draftChanges: LiveCreatorItem[] = [],
 ) {
   const canSeeTeam = capabilities.canManage || capabilities.canPlan;
-  const tabs: WorkspaceTabItem[] = [
+  const allTabs: WorkspaceTabItem[] = [
     ...(canSeeTeam
       ? [
           {
@@ -151,6 +158,12 @@ export function getWorkspacePresentation(
         ]
       : []),
   ];
+  const tabs = allTabs.map((item) => ({
+    ...item,
+    changeCount: draftChanges.filter(
+      (change) => getDraftItemTab(change, draftChanges) === item.value,
+    ).length,
+  }));
   const activeTabLabel = tabs.find((item) => item.value === tab)?.label ?? t("competencies.title");
   const pageDescription = match(tab)
     .with(WORKSPACE_TABS.OVERVIEW, () =>

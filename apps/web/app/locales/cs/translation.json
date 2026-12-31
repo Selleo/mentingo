@@ -104,12 +104,8 @@
   "liveCreator": {
     "replyNeeded": "AI čeká na vaši odpověď",
     "noReadinessImpact": "Připravenost stávajících zaměstnanců se nezmění.",
-    "blockedHeading": "Před použitím opravte návrh",
-    "revise": "Upravit v chatu",
+    "revise": "Požádat AI o opravu",
     "fixBrief": "Oprav návrh podle těchto připomínek:",
-    "selectedCount": "Vybráno {{selected}} z {{total}}",
-    "dependencySkipped": "Vyžaduje přeskočenou změnu.",
-    "changes": "Změny",
     "changesSaved": "Změny uloženy",
     "handoffHistory": "Předchozí rozhovor s AI asistentem",
     "mail": {
@@ -123,17 +119,15 @@
     "workspace": {
       "competencies": "Tvůrce kompetencí",
       "automations": "Tvůrce automatizací",
-      "competenciesWelcome": "Co by měl váš tým umět?",
-      "automationsWelcome": "Co chcete automatizovat?",
-      "competenciesHint": "Popište roli, dovednost nebo změnu v katalogu kompetencí.",
-      "automationsHint": "Popište spouštěč, podmínky a akci, která se má provést.",
-      "competenciesExample": "Vytvořte kompetenční profil pro nového vedoucího týmu…",
-      "automationsExample": "Když je studentovi přiřazen kurz s termínem…",
       "description": "Spolupracujte s AI na soukromém konceptu a před použitím zkontrolujte dopady.",
       "takeControl": "Převzít kontrolu",
       "openChat": "Otevřít konverzaci",
       "turnFailed": "Generování bylo přerušeno. Koncept je k dispozici. Zkuste požadavek zopakovat nebo popište změnu.",
-      "sourcesFailed": "Přílohy se nepodařilo načíst."
+      "sourcesFailed": "Přílohy se nepodařilo načíst.",
+      "competenciesWelcome": "Co by měl váš tým umět?",
+      "competenciesHint": "Popište roli, dovednost nebo změnu v katalogu kompetencí.",
+      "automationsWelcome": "Co chcete automatizovat?",
+      "automationsHint": "Popište spouštěč, podmínky a akci, která se má provést."
     },
     "entry": {
       "handoff": {
@@ -149,24 +143,18 @@
     "templateScope": "Rozsah změn šablony",
     "templateCopy": "Použít kopii pro tuto automatizaci",
     "templateShared": "Upravit sdílenou šablonu",
-    "draftSaving": "Ukládání soukromého konceptu…",
     "draftSaveFailed": "Poslední změnu se nepodařilo uložit",
-    "applyGuidance": "Zkontrolujte koncept a prohlédněte si dopady změn. Poté použijte vybrané změny.",
+    "applyGuidance": "Zkontrolujte koncept a prohlédněte si dopady změn. Poté použijte změny.",
     "reconnect": "Připojení bylo přerušeno. Zobrazuje se poslední přijatý koncept.",
     "confirmShared": "Použít změny šablony {{name}} v automatizacích: {{automations}}",
-    "field": "Pole",
-    "before": "Aktuální",
-    "after": "Navrhované",
     "deletionImpact": "Doklady: {{evidence}} · Historie: {{history}} · Přílohy: {{attachments}} · Úspěchy: {{achievements}}",
     "open": "Otevřít AI tvůrce",
     "prompt": "Popište změnu…",
     "generate": "Generovat",
     "writing": "AI píše…",
-    "preview": "Zobrazit dopad",
-    "apply": "Použít vybrané změny",
+    "apply": "Použít změny",
     "fileHint": "PDF, DOCX, XLSX, TXT, MD · 8 MB",
     "mapping": "Popište přiřazení sloupců",
-    "conversation": "Konverzace",
     "you": "Vy",
     "review": "Zkontrolovat změny",
     "failed": "Požadavek selhal. Zkontrolujte koncept a zkuste to znovu.",
@@ -179,12 +167,116 @@
     "kind": {
       "category": "Kategorie",
       "competency": "Kompetence",
-      "profile": "Pracovní profil",
+      "profile": "Kompetenční profil",
       "settings": "Nastavení",
       "automation": "Automatizace",
       "step": "Krok",
       "emailTemplate": "Šablona e-mailu"
-    }
+    },
+    "status": {
+      "new": "Nové",
+      "changed": "Změněno",
+      "removed": "K odstranění",
+      "writing": "AI píše"
+    },
+    "ask": {
+      "action": "Požádat AI o změnu „{{name}}“",
+      "subject": "Týká se: {{name}}",
+      "instruction": "K položce „{{name}}“: {{instruction}}",
+      "clear": "Zrušit odkaz na tento prvek",
+      "placeholder": "Napište, co má AI změnit…",
+      "send": "Odeslat požadavek",
+      "ownRequest": "Stisknutím klávesy Enter odešlete vlastní požadavek.",
+      "actions": {
+        "shorten": "Zkrátit",
+        "friendly": "Použít přátelštější tón",
+        "formal": "Napsat formálněji",
+        "subjectLine": "Navrhnout lepší předmět",
+        "proofread": "Opravit pravopis a gramatiku",
+        "explain": "Vysvětlit, co to dělá",
+        "improve": "Navrhnout zlepšení",
+        "rename": "Navrhnout jasnější název",
+        "describe": "Napsat krátký popis",
+        "observable": "Usnadnit pozorování podmínek",
+        "addLevel": "Přidat vyšší úroveň",
+        "addCompetencies": "Navrhnout chybějící kompetence",
+        "checkLevels": "Zkontrolovat požadované úrovně"
+      }
+    },
+    "progress": {
+      "follow": "Sledovat AI"
+    },
+    "starters": {
+      "title": "Začněte příkladem",
+      "automations": {
+        "create": {
+          "first": "Když je účastník přiřazen do kurzu, pošli mu krátký uvítací e-mail s odkazem.",
+          "second": "Když se blíží konec platnosti certifikátu, připomeň zaměstnanci jeho obnovení.",
+          "third": "Když je účastník 14 dní neaktivní, pošli mu přátelské připomenutí."
+        },
+        "edit": {
+          "first": "Zkrať e-mail a dej mu přátelštější tón.",
+          "second": "Navrhni srozumitelnější předmět e-mailu.",
+          "third": "Vysvětli, co tato automatizace dělá a co by šlo zlepšit."
+        }
+      },
+      "competencies": {
+        "create": {
+          "first": "Vytvoř kompetenční profil pro nového vedoucího týmu.",
+          "second": "Vytvoř profil řidiče vysokozdvižného vozíku, který vyžaduje doklady o bezpečnosti práce.",
+          "third": "Navrhni kompetence pro zákaznický servis a rozděl je do kategorií."
+        },
+        "edit": {
+          "first": "Přidej vyšší úroveň s jasnými podmínkami.",
+          "second": "Přeformuluj podmínky tak, aby popisovaly pozorovatelné chování.",
+          "third": "Zkrať popisy a použij jednodušší jazyk."
+        }
+      }
+    },
+    "reviewing": {
+      "placement": "Umístění v postupu",
+      "otherSettings": "Další nastavení",
+      "detailsChanged": "Nastavení tohoto prvku se změnilo.",
+      "confirmTitle": "Vyžaduje vaše potvrzení",
+      "anotherItem": "Jiný prvek",
+      "unknownIssue": "Něco v tomto konceptu je potřeba opravit.",
+      "selectedPerson": "vybranou osobu",
+      "applying": "Používání změn…",
+      "applyNote": {
+        "newAutomation": "Automatizace se vytvoří vypnutá. Zapnete ji, až budete připraveni.",
+        "automations": "Pokud je tato automatizace zapnutá, začne po použití změn hned fungovat nově.",
+        "competencies": "Změny začnou hned platit v celé organizaci."
+      },
+      "verdict": {
+        "checking": "Kontrola změn…",
+        "failed": "Změny se nepodařilo zkontrolovat",
+        "failedDescription": "Koncept je v bezpečí a nic nebylo použito.",
+        "ready": "Změny lze použít",
+        "blocked": "Před použitím opravte"
+      },
+      "missingConfirmations_one": "Zbývá {{count}} potvrzení.",
+      "missingConfirmations_few": "Zbývají {{count}} potvrzení.",
+      "missingConfirmations_many": "Zbývá {{count}} potvrzení.",
+      "missingConfirmations_other": "Zbývá {{count}} potvrzení.",
+      "itemBlocked": "„{{name}}“ nelze v této podobě uložit. Položka se mezitím změnila nebo byla odstraněna, případně čeká na schválení. Požádejte AI, aby ji z konceptu vynechala, a pak použijte ostatní změny."
+    },
+    "bar": {
+      "previous": "Předchozí změna",
+      "next": "Další změna",
+      "apply": "Použít",
+      "count_one": "{{count}} změna",
+      "count_few": "{{count}} změny",
+      "count_many": "{{count}} změny",
+      "count_other": "{{count}} změn",
+      "position": "{{current}} z {{total}}",
+      "writing": "Píše: {{name}}",
+      "hideConversation": "Skrýt konverzaci",
+      "close": "Zavřít AI. Váš koncept zůstane uložen."
+    },
+    "changes": {
+      "showAll": "Zobrazit vše ({{count}})"
+    },
+    "answer": "Napište odpověď…"
   },
   "courseRepetition": {
     "lessonProgress": "Opakování: {{completed}} z {{total}} lekcí",
@@ -9025,7 +9117,8 @@
     "card": {
       "when": "Když",
       "then": "Pak",
-      "active": "{{name}}: aktivní"
+      "active": "{{name}}: aktivní",
+      "if": "Pokud"
     }
   },
   "automationBuilder": {

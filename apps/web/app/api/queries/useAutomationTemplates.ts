@@ -6,10 +6,11 @@ import { useLanguageStore } from "~/modules/Dashboard/Settings/Language/Language
 import { AUTOMATIONS_QUERY_KEYS } from "./automations.keys";
 import { mapAutomationTemplateResponses } from "./automations.response";
 
-export function useAutomationTemplates() {
+export function useAutomationTemplates(enabled = true) {
   const language = useLanguageStore((state) => state.language);
 
   return useQuery({
+    enabled,
     queryKey: [...AUTOMATIONS_QUERY_KEYS.templates, language],
     queryFn: async () => {
       const response =

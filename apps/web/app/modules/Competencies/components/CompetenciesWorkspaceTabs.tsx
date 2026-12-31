@@ -25,7 +25,7 @@ export function CompetenciesWorkspaceTabs({ tabs, activeTab }: CompetenciesWorks
       aria-label={t("competencies.title")}
       className={cn(segmentedControlClassName, "mb-mds-24 justify-start")}
     >
-      {tabs.map(({ value, label, icon: Icon, testId, count }) => {
+      {tabs.map(({ value, label, icon: Icon, testId, count, changeCount = 0 }) => {
         const isActive = value === activeTab;
         return (
           <TabsTrigger
@@ -40,6 +40,13 @@ export function CompetenciesWorkspaceTabs({ tabs, activeTab }: CompetenciesWorks
             <Icon aria-hidden />
             <span className="sr-only md:not-sr-only">{label}</span>
             {count !== undefined && <SegmentedControlCount>{count}</SegmentedControlCount>}
+            {changeCount > 0 && (
+              <span className="size-2 shrink-0 rounded-full bg-primary-600">
+                <span className="sr-only">
+                  {t("liveCreator.bar.count", { count: changeCount })}
+                </span>
+              </span>
+            )}
           </TabsTrigger>
         );
       })}

@@ -15,6 +15,7 @@ import {
 import { Label } from "~/components/ui/label";
 import { Separator } from "~/components/ui/separator";
 import { cn } from "~/lib/utils";
+import { CreatorAskButton } from "~/modules/LiveCreators/CreatorAskButton";
 import { useLiveCreator } from "~/modules/LiveCreators/liveCreatorContext";
 
 import { AutomationSearchSelect } from "./AutomationSearchSelect";
@@ -72,7 +73,8 @@ export function EditNodePanel(props: EditNodePanelProps) {
       <aside className="absolute right-0 top-0 z-10 h-full w-96 max-w-full shrink-0 border-l bg-white shadow-lg xl:static xl:shadow-none">
         <div className="flex h-full flex-col">
           <div className="flex items-center justify-between px-4 py-3">
-            <h3 className="text-sm font-semibold">{t(panelTitle)}</h3>
+            <h3 className="mr-auto text-sm font-semibold">{t(panelTitle)}</h3>
+            <CreatorAskButton id={node.id} label={props.label} className="size-7" />
             <Button
               variant="ghost"
               size="icon"

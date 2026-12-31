@@ -1,4 +1,4 @@
-import { useNavigate } from "@remix-run/react";
+import { useNavigate, useSearchParams } from "@remix-run/react";
 import {
   ArrowRight,
   BookOpen,
@@ -45,11 +45,17 @@ export function LiveCreatorEntry({
 }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const tab = searchParams.get("tab");
 
   const language = useLanguageStore((state) => state.language);
   const [commandId] = useState(() => crypto.randomUUID());
   const [pendingSourceFocus, setPendingSourceFocus] = useState(false);
   const { mutate: open, isPending, error } = useOpenLiveCreator();
+  const messageFor = (cause: unknown) =>
+    getTranslatedApiErrorMessage(cause, t, t("liveCreator.entry.error"), {
+      allowUntranslatedMessage: false,
+    });
   function start(sourceFocus = false) {
     if (domain === "courses") {
       navigate(AI_COURSE_CREATION_PATH, {
@@ -62,18 +68,14 @@ export function LiveCreatorEntry({
       { domain, input: { language, brief, threadId, messageId, targetId, commandId } },
       {
         onSuccess: (snapshot) => {
-          navigate(creatorSessionPath(domain, snapshot.sessionId, targetId), {
+          navigate(creatorSessionPath(domain, snapshot.sessionId, targetId, tab), {
             state: { sourceFocus },
           });
         },
       },
     );
   }
-  const errorMessage = error
-    ? getTranslatedApiErrorMessage(error, t, t("liveCreator.entry.error"), {
-        allowUntranslatedMessage: false,
-      })
-    : undefined;
+  const errorMessage = error ? messageFor(error) : undefined;
 
   if (threadId) {
     const pendingAction = pendingSourceFocus ? "attach" : "open";
@@ -90,6 +92,11 @@ export function LiveCreatorEntry({
   }
 
   const label = targetId ? t("liveCreator.entry.edit") : t("adminCourseTypeSelector.ai.title");
+  const icon = isPending ? (
+    <LoaderCircle aria-hidden className="size-4 motion-safe:animate-spin" />
+  ) : (
+    <Sparkles aria-hidden className="size-4" />
+  );
   return (
     <div className="flex flex-col items-start gap-1">
       <Button
@@ -101,11 +108,7 @@ export function LiveCreatorEntry({
         disabled={disabled || isPending}
         onClick={() => start()}
       >
-        {isPending ? (
-          <LoaderCircle aria-hidden className="size-4 animate-spin" />
-        ) : (
-          <Sparkles aria-hidden className="size-4" />
-        )}
+        {icon}
         {label}
       </Button>
       {errorMessage && (

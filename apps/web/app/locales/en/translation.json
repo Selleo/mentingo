@@ -104,12 +104,8 @@
   "liveCreator": {
     "replyNeeded": "AI is waiting for your reply",
     "noReadinessImpact": "Current employee readiness will stay the same.",
-    "blockedHeading": "Fix before applying",
-    "revise": "Revise in chat",
+    "revise": "Ask AI to fix it",
     "fixBrief": "Update this draft to resolve the following:",
-    "selectedCount": "{{selected}} of {{total}} selected",
-    "dependencySkipped": "Requires a change you skipped.",
-    "changes": "Changes",
     "changesSaved": "Changes saved",
     "handoffHistory": "Earlier conversation with AI Assistant",
     "mail": {
@@ -123,17 +119,15 @@
     "workspace": {
       "competencies": "Competency creator",
       "automations": "Automation creator",
-      "competenciesWelcome": "What should your team be able to do?",
-      "automationsWelcome": "What would you like to automate?",
-      "competenciesHint": "Describe a role, a skill or a change to your competency catalog.",
-      "automationsHint": "Describe the trigger, any conditions and the action to take.",
-      "competenciesExample": "Create a competency profile for a new team lead…",
-      "automationsExample": "When a learner is assigned a course with a deadline…",
       "description": "Work with AI on a private draft and review its impact before applying.",
       "takeControl": "Take control",
       "openChat": "Open creator conversation",
       "turnFailed": "Generation stopped before the request finished. Your draft is available. Retry the request or describe a change.",
-      "sourcesFailed": "Attachments could not be loaded."
+      "sourcesFailed": "Attachments could not be loaded.",
+      "competenciesWelcome": "What should your team be able to do?",
+      "competenciesHint": "Describe a role, a skill or a change to your competency catalog.",
+      "automationsWelcome": "What would you like to automate?",
+      "automationsHint": "Describe the trigger, any conditions and the action to take."
     },
     "entry": {
       "handoff": {
@@ -149,24 +143,18 @@
     "templateScope": "Template scope",
     "templateCopy": "Use a copy for this automation",
     "templateShared": "Edit the shared template",
-    "draftSaving": "Saving private draft…",
     "draftSaveFailed": "Last edit could not be saved",
-    "applyGuidance": "Review the draft and preview its impact. Apply the selected changes when you are ready.",
+    "applyGuidance": "Review the draft and preview its impact. Apply the changes when you are ready.",
     "reconnect": "Connection interrupted. Showing the last received draft.",
     "confirmShared": "Apply changes to {{name}} in these automations: {{automations}}",
-    "field": "Field",
-    "before": "Current",
-    "after": "Proposed",
     "deletionImpact": "Evidence: {{evidence}} · History: {{history}} · Attachments: {{attachments}} · Achievements: {{achievements}}",
     "open": "Open AI creator",
     "prompt": "Describe a change…",
     "generate": "Generate",
     "writing": "AI is writing…",
-    "preview": "Preview impact",
-    "apply": "Apply selected changes",
+    "apply": "Apply changes",
     "fileHint": "PDF, DOCX, XLSX, TXT, MD · 8 MB",
     "mapping": "Describe how to map these columns",
-    "conversation": "Conversation",
     "you": "You",
     "review": "Review changes",
     "failed": "The request failed. Check your draft and try again.",
@@ -179,12 +167,112 @@
     "kind": {
       "category": "Category",
       "competency": "Competency",
-      "profile": "Job profile",
+      "profile": "Competency profile",
       "settings": "Settings",
       "automation": "Automation",
       "step": "Step",
       "emailTemplate": "Email template"
-    }
+    },
+    "status": {
+      "new": "New",
+      "changed": "Changed",
+      "removed": "Removed",
+      "writing": "AI is writing"
+    },
+    "ask": {
+      "action": "Ask AI to change “{{name}}”",
+      "subject": "About: {{name}}",
+      "instruction": "About “{{name}}”: {{instruction}}",
+      "clear": "Stop referring to this element",
+      "placeholder": "Tell AI what to change…",
+      "send": "Send request",
+      "ownRequest": "Press Enter to send your own request.",
+      "actions": {
+        "shorten": "Make it shorter",
+        "friendly": "Use a friendlier tone",
+        "formal": "Make it more formal",
+        "subjectLine": "Suggest a better subject",
+        "proofread": "Fix spelling and grammar",
+        "explain": "Explain what this does",
+        "improve": "Suggest an improvement",
+        "rename": "Suggest a clearer name",
+        "describe": "Write a short description",
+        "observable": "Make the conditions easy to observe",
+        "addLevel": "Add a higher level",
+        "addCompetencies": "Suggest missing competencies",
+        "checkLevels": "Check the required levels"
+      }
+    },
+    "progress": {
+      "follow": "Follow AI"
+    },
+    "starters": {
+      "title": "Start with an example",
+      "automations": {
+        "create": {
+          "first": "When a learner is assigned to a course, send them a short welcome email with a link to it.",
+          "second": "When a certificate is about to expire, remind the employee to renew it.",
+          "third": "When a learner has been inactive for 14 days, send a friendly reminder."
+        },
+        "edit": {
+          "first": "Make the email shorter and friendlier.",
+          "second": "Suggest a clearer email subject.",
+          "third": "Explain what this automation does and what could be improved."
+        }
+      },
+      "competencies": {
+        "create": {
+          "first": "Create a competency profile for a new team lead.",
+          "second": "Create a forklift operator profile that requires safety documents.",
+          "third": "Suggest customer service competencies and group them into categories."
+        },
+        "edit": {
+          "first": "Add a higher level with clear conditions.",
+          "second": "Rewrite the conditions so they describe behavior others can observe.",
+          "third": "Shorten the descriptions and use simpler language."
+        }
+      }
+    },
+    "reviewing": {
+      "placement": "Position in the workflow",
+      "otherSettings": "Other settings",
+      "detailsChanged": "The settings of this element have changed.",
+      "confirmTitle": "Needs your confirmation",
+      "anotherItem": "Another element",
+      "unknownIssue": "Something in this draft needs to be corrected.",
+      "selectedPerson": "the selected person",
+      "applying": "Applying changes…",
+      "applyNote": {
+        "newAutomation": "The automation will be created switched off. You turn it on when you are ready.",
+        "automations": "If this automation is on, it will work the new way right after you apply the changes.",
+        "competencies": "The changes take effect in your whole organization right away."
+      },
+      "verdict": {
+        "checking": "Checking the changes…",
+        "failed": "The changes could not be checked",
+        "failedDescription": "Your draft is safe and nothing has been applied.",
+        "ready": "The changes can be applied",
+        "blocked": "Fix this before applying"
+      },
+      "missingConfirmations_one": "{{count}} confirmation is still missing.",
+      "missingConfirmations_other": "{{count}} confirmations are still missing.",
+      "itemBlocked": "“{{name}}” can’t be saved as drafted. It was changed or removed in the meantime, or an approval is waiting on it. Ask AI to leave it out of the draft, then apply the rest."
+    },
+    "bar": {
+      "previous": "Previous change",
+      "next": "Next change",
+      "apply": "Apply",
+      "count_one": "{{count}} change",
+      "count_other": "{{count}} changes",
+      "position": "{{current}} of {{total}}",
+      "writing": "Writing: {{name}}",
+      "hideConversation": "Hide the conversation",
+      "close": "Close AI. Your draft is kept."
+    },
+    "changes": {
+      "showAll": "Show all {{count}}"
+    },
+    "answer": "Write your answer…"
   },
   "courseRepetition": {
     "lessonProgress": "Repeating: {{completed}} of {{total}} lessons",
@@ -8997,7 +9085,8 @@
     "card": {
       "when": "When",
       "then": "Then",
-      "active": "{{name}}: active"
+      "active": "{{name}}: active",
+      "if": "If"
     }
   },
   "automationBuilder": {

@@ -174,11 +174,13 @@ describe("creator transcript handoff", () => {
     expect(command).not.toHaveBeenCalled();
     expect(upload).not.toHaveBeenCalled();
   });
-  it("blocks an update to a competency outside the session baseline", () => {
+  it("accepts updates to any saved competency but not a changed revision of the opened one", () => {
     const item = { id: randomUUID(), kind: "competency" as const, baseRevision: 3, value: {} };
-    expect(() => selectedItems([item], { expectedRevision: 1 }, [], "competencies")).toThrow(
+    const opened = { ...item, baseRevision: 2 };
+    expect(() => selectedItems([item], { expectedRevision: 1 }, [opened], "competencies")).toThrow(
       BadRequestException,
     );
+    expect(selectedItems([item], { expectedRevision: 1 }, [], "competencies")).toEqual([item]);
     expect(selectedItems([item], { expectedRevision: 1 }, [item], "competencies")).toEqual([item]);
   });
 

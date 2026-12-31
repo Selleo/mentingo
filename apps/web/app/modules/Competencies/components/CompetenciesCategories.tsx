@@ -1,4 +1,4 @@
-import { Pencil, Plus, Trash2 } from "lucide-react";
+import { Plus } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -16,20 +16,14 @@ import {
   DialogHeader,
   DialogTitle,
 } from "~/components/ui/dialog";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "~/components/ui/table";
+import { Table, TableBody, TableHead, TableHeader, TableRow } from "~/components/ui/table";
 import { useDebounce } from "~/hooks/useDebounce";
-import { CreatorCursor } from "~/modules/LiveCreators/CreatorCursor";
+import { useRevealCreatorItem } from "~/modules/LiveCreators/useRevealCreatorItem";
 
 import { COMPETENCIES_HANDLES } from "../../../../e2e/data/competencies/handles";
 import { CompetenciesEmpty, CompetenciesError, CompetenciesLoading } from "../CompetenciesStates";
 
+import { CompetenciesCategoryRow } from "./CompetenciesCategoryRow";
 import { CompetencyCategoryEditor } from "./CompetencyCategoryEditor";
 
 import type { CompetencyCategory } from "../competencies.types";
@@ -44,9 +38,17 @@ export function CompetenciesCategories() {
   const [editor, setEditor] = useState<{ category?: CompetencyCategory } | null>(null);
   const [deleting, setDeleting] = useState<CompetencyCategory | null>(null);
   const debouncedSearch = useDebounce(search.trim());
-  const query = useCompetencyCategories({ page, perPage, search: debouncedSearch || undefined });
+  const query = useCompetencyCategories(
+    { page, perPage, search: debouncedSearch || undefined },
+    true,
+    true,
+  );
   const categories = query.data?.data ?? [];
   const totalItems = query.data?.pagination.totalItems ?? 0;
+  useRevealCreatorItem("category", categories, () => {
+    setSearch("");
+    setPage(1);
+  });
 
   const openCreate = () => setEditor({});
   const content = () => {
@@ -126,38 +128,12 @@ export function CompetenciesCategories() {
               </TableHeader>
               <TableBody>
                 {categories.map((category) => (
-                  <TableRow
+                  <CompetenciesCategoryRow
                     key={category.id}
-                    data-testid={COMPETENCIES_HANDLES.CATEGORY_ROW(category.id)}
-                  >
-                    <TableCell className="body-sm-md pl-6 text-neutral-950">
-                      {category.name} <CreatorCursor itemId={category.id} />
-                    </TableCell>
-                    <TableCell className="body-sm text-neutral-900">
-                      {category.competencyCount}
-                    </TableCell>
-                    <TableCell className="pr-6">
-                      <div className="flex justify-end gap-1">
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          aria-label={`${t("competencies.edit")}: ${category.name}`}
-                          onClick={() => setEditor({ category })}
-                        >
-                          <Pencil className="size-4" aria-hidden="true" />
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          className="text-neutral-700 hover:text-error-700"
-                          aria-label={`${t("common.button.delete")}: ${category.name}`}
-                          onClick={() => setDeleting(category)}
-                        >
-                          <Trash2 className="size-4" aria-hidden="true" />
-                        </Button>
-                      </div>
-                    </TableCell>
-                  </TableRow>
+                    category={category}
+                    onEdit={() => setEditor({ category })}
+                    onDelete={() => setDeleting(category)}
+                  />
                 ))}
               </TableBody>
             </Table>

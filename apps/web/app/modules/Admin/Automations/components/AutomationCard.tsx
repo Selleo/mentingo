@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 
 import { Badge } from "~/components/ui/badge";
 import { Switch } from "~/components/ui/switch";
+import { CreatorRecordEntry } from "~/modules/LiveCreators/CreatorRecordEntry";
 import { formatLocalizedDate } from "~/utils/formatLocalizedDate";
 
 import { AUTOMATIONS_PAGE_HANDLES } from "../automationsTable.constants";
@@ -18,13 +19,14 @@ import type { AutomationDto, AutomationEventDefinition } from "@repo/shared";
 type AutomationCardProps = {
   automation: AutomationDto;
   events: AutomationEventDefinition[];
+  canEditWithAi?: boolean;
 };
 
 const RULE_LABEL_CLASS_NAME =
   "rounded-mds-pill bg-mds-bg-subtle px-mds-8 py-mds-4 font-mds-display text-xs font-semibold uppercase leading-none tracking-[var(--mds-text-label-tracking)] text-mds-text-body";
 
 /** One automation as a rule: when something happens, then send these emails. */
-export function AutomationCard({ automation, events }: AutomationCardProps) {
+export function AutomationCard({ automation, events, canEditWithAi = false }: AutomationCardProps) {
   const { t, i18n } = useTranslation();
   const { isEnabled, canToggle, isPending, toggle } = useAutomationStatusToggle(automation);
 
@@ -43,7 +45,7 @@ export function AutomationCard({ automation, events }: AutomationCardProps) {
   return (
     <li
       data-testid={AUTOMATIONS_PAGE_HANDLES.row(automation.id)}
-      className="relative flex flex-wrap items-center gap-mds-16 rounded-mds-card border border-mds-border bg-mds-bg-surface p-mds-24 transition-colors duration-mds-control hover:border-primary-300"
+      className="group/ai relative flex flex-wrap items-center gap-mds-16 rounded-mds-card border border-mds-border bg-mds-bg-surface p-mds-24 transition-colors duration-mds-control hover:border-primary-300"
     >
       <span className="flex size-11 shrink-0 items-center justify-center rounded-mds-button bg-primary-100 text-primary-700">
         <AutomationNodeIcon eventKind={eventKind ?? undefined} />
@@ -102,6 +104,15 @@ export function AutomationCard({ automation, events }: AutomationCardProps) {
           title={automation.hasUnappliedChanges ? t("automations.unapplied") : undefined}
           aria-label={t("automationView.card.active", { name: automation.name })}
         />
+        {canEditWithAi && (
+          <CreatorRecordEntry
+            domain="automations"
+            kind="automation"
+            id={automation.id}
+            label={automation.name}
+            disabled={automation.status === AUTOMATION_STATUSES.ARCHIVED}
+          />
+        )}
         <AutomationActionsMenu automation={automation} />
       </div>
     </li>

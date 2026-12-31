@@ -76,7 +76,8 @@ export function selectedItems(
     const baseline = initial.find(
       (original) => original.kind === item.kind && original.id === item.id,
     );
-    if ((item.baseRevision ?? 0) !== (baseline?.baseRevision ?? 0))
+    // The Competencies service checks the revision of records that were not in the draft at first.
+    if (baseline && (item.baseRevision ?? 0) !== (baseline.baseRevision ?? 0))
       throw new BadRequestException("creator.invalidItems");
   }
   const available = new Set(initial.map((item) => item.id));
