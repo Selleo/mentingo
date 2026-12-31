@@ -2056,8 +2056,15 @@
     {
       "idx": 293,
       "version": "7",
-      "when": 1798637008783,
+      "when": 1798710471549,
       "tag": "0293_authoring_delivery_binding",
+      "breakpoints": true
+    },
+    {
+      "idx": 294,
+      "version": "7",
+      "when": 1798710474657,
+      "tag": "0294_authoring_subscription_tenant_isolation",
       "breakpoints": true
     }
   ]

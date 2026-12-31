@@ -1,5 +1,5 @@
 {
-  "id": "7796acc8-9771-4c24-9da8-bbb84b97bff2",
+  "id": "d4ac7cd1-55bb-4628-9eb3-6f341ef72dae",
   "prevId": "740fee4d-a8b7-4b30-8750-9836ab656298",
   "version": "7",
   "dialect": "postgresql",
@@ -10146,6 +10146,117 @@
         "course_authoring_staged_assets_tenant_id_tenants_id_fk": {
           "name": "course_authoring_staged_assets_tenant_id_tenants_id_fk",
           "tableFrom": "course_authoring_staged_assets",
+          "tableTo": "tenants",
+          "columnsFrom": [
+            "tenant_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {}
+    },
+    "public.course_authoring_subscriptions": {
+      "name": "course_authoring_subscriptions",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "tenant_id": {
+          "name": "tenant_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "current_setting('app.tenant_id', true)::uuid"
+        },
+        "origin_hash": {
+          "name": "origin_hash",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "group_hash": {
+          "name": "group_hash",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "binding_id": {
+          "name": "binding_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "owner_id": {
+          "name": "owner_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "lease_until": {
+          "name": "lease_until",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "healthy_until": {
+          "name": "healthy_until",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "course_authoring_subscriptions_tenant_id_idx": {
+          "name": "course_authoring_subscriptions_tenant_id_idx",
+          "columns": [
+            {
+              "expression": "tenant_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "course_authoring_subscriptions_origin_unique": {
+          "name": "course_authoring_subscriptions_origin_unique",
+          "columns": [
+            {
+              "expression": "tenant_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "origin_hash",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "course_authoring_subscriptions_tenant_id_tenants_id_fk": {
+          "name": "course_authoring_subscriptions_tenant_id_tenants_id_fk",
+          "tableFrom": "course_authoring_subscriptions",
           "tableTo": "tenants",
           "columnsFrom": [
             "tenant_id"

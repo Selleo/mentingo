@@ -8,6 +8,7 @@ import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
 
 import { CourseAuthoringApplicationRepository } from "src/luma/course-authoring-application.repository";
+import { CourseAuthoringDeliveryRepository } from "src/luma/course-authoring-delivery.repository";
 import { CourseAuthoringDraftRepository } from "src/luma/course-authoring-draft.repository";
 import { createTenantAwareDb } from "src/storage/db/tenant-aware-session";
 import { TenantDbRunnerService } from "src/storage/db/tenant-db-runner.service";
@@ -66,6 +67,8 @@ integration("course authoring receipt transaction with native tenant DB", () => 
       "0211_course_authoring_tenant_isolation.sql",
       "0260_course_authoring_drafts.sql",
       "0261_course_authoring_draft_tenant_isolation.sql",
+      "0293_authoring_delivery_binding.sql",
+      "0294_authoring_subscription_tenant_isolation.sql",
     ]) {
       const migration = await readFile(
         resolve(__dirname, "../../storage/migrations", filename),
@@ -87,6 +90,32 @@ integration("course authoring receipt transaction with native tenant DB", () => 
 
   afterAll(async () => {
     if (connection) await connection.end();
+  });
+
+  it("keeps an existing stream lease through duplicate enrollment and fences the old credential on rotation", async () => {
+    const subscriptions = new CourseAuthoringDeliveryRepository(injectedDb);
+    const origin = randomUUID();
+    const group = randomUUID();
+    const bindingId = randomUUID();
+    const firstOwner = randomUUID();
+    const secondOwner = randomUUID();
+    await runner.runWithTenant(tenantId, async () => {
+      const row = await subscriptions.remember(tenantId, origin, group, bindingId);
+      const subscriber = { tenantId, id: row.id, group, bindingId };
+      expect(await subscriptions.renew(subscriber, firstOwner, true)).toBe(true);
+      const retry = await subscriptions.remember(tenantId, origin, group, bindingId);
+      expect(retry.ownerId).toBe(firstOwner);
+      expect(retry.healthyUntil).not.toBeNull();
+      expect(await subscriptions.renew(subscriber, secondOwner, true)).toBe(false);
+
+      const next = await subscriptions.remember(tenantId, origin, randomUUID(), bindingId);
+      expect(next.healthyUntil).toBeNull();
+      expect(next.ownerId).toBeNull();
+      expect(await subscriptions.renew(subscriber, firstOwner, true)).toBe(false);
+      expect(
+        await subscriptions.renew({ ...subscriber, group: next.groupHash }, secondOwner, false),
+      ).toBe(true);
+    });
   });
 
   it("rolls back injected-service writes together with the receipt, then permits retry", async () => {

@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 
+import { DeliveryError } from "@mentingo/luma-sdk";
 import { Injectable, Logger, type OnModuleDestroy } from "@nestjs/common";
 import { Cron, CronExpression } from "@nestjs/schedule";
 
@@ -19,6 +20,8 @@ export class CourseAuthoringDeliveryService implements OnModuleDestroy {
   private readonly owner = randomUUID();
   private readonly connections = new Map<string, Connection>();
   private readonly retries = new Map<string, { attempt: number; after: number }>();
+  // Bisect rejected batches so revoking one installation does not stall the other tenants.
+  private readonly splitUntil = new Map<string, number>();
   private updating = false;
   private closed = false;
   constructor(
@@ -41,10 +44,10 @@ export class CourseAuthoringDeliveryService implements OnModuleDestroy {
     this.updating = true;
     try {
       const groups = new Map<string, Subscriber[]>();
-      const healthy = new Set<string>();
+      const healthy = new Map<string, string>();
       for (const connection of this.connections.values()) {
         if (Date.now() - connection.heartbeat < 10000) {
-          for (const sub of connection.members) healthy.add(sub.member.bindingId);
+          for (const sub of connection.members) healthy.set(sub.bindingId, sub.group);
         }
       }
       await this.tenants.runForEachTenant(async () => {
@@ -52,7 +55,7 @@ export class CourseAuthoringDeliveryService implements OnModuleDestroy {
           const sub = await this.luma.subscriber();
           if (
             !sub ||
-            !(await this.leases.renew(sub, this.owner, healthy.has(sub.member.bindingId)))
+            !(await this.leases.renew(sub, this.owner, healthy.get(sub.bindingId) === sub.group))
           )
             return;
           const members = groups.get(sub.group) ?? [];
@@ -64,11 +67,23 @@ export class CourseAuthoringDeliveryService implements OnModuleDestroy {
       });
       if (this.closed) return;
       const desired = new Map<string, Subscriber[]>();
+      for (const [id, until] of this.splitUntil)
+        if (until <= Date.now()) this.splitUntil.delete(id);
+      const schedule = (group: string, members: Subscriber[]) => {
+        const id = group + "-" + members.map((sub) => sub.bindingId).join(",");
+        if (members.length > 1 && this.splitUntil.has(id)) {
+          const middle = Math.floor(members.length / 2);
+          schedule(group, members.slice(0, middle));
+          schedule(group, members.slice(middle));
+          return;
+        }
+        desired.set(id, members);
+      };
       for (const [group, members] of groups) {
         members.sort((left, right) => left.tenantId.localeCompare(right.tenantId));
         for (let start = 0; start < members.length; start += 100) {
           const shard = members.slice(start, start + 100);
-          desired.set(group + "-" + shard.map((sub) => sub.member.bindingId).join(","), shard);
+          schedule(group, shard);
         }
       }
       for (const [id, connection] of this.connections) {
@@ -91,10 +106,12 @@ export class CourseAuthoringDeliveryService implements OnModuleDestroy {
 
   private async listen(id: string, connection: Connection) {
     const { members, controller } = connection;
-    const byBinding = new Map(members.map((sub) => [sub.member.bindingId, sub]));
+    const byBinding = new Map(members.map((sub) => [sub.bindingId, sub]));
     try {
+      const signed = await Promise.all(members.map((sub) => sub.authorize("stream")));
+      if (controller.signal.aborted) return;
       await members[0].delivery.subscribe({
-        members: members.map((sub) => sub.member),
+        members: signed,
         signal: controller.signal,
         onHeartbeat: () => {
           connection.heartbeat = Date.now();
@@ -106,7 +123,12 @@ export class CourseAuthoringDeliveryService implements OnModuleDestroy {
           try {
             await this.tenants.runWithTenant(sub.tenantId, async () => {
               if ((await this.replay(sub, frame)) && !controller.signal.aborted) {
-                await sub.delivery.acknowledge(sub.member, frame);
+                const proof = await sub.authorize("ack", [
+                  frame.eventId,
+                  frame.lease,
+                  frame.generation,
+                ]);
+                if (!controller.signal.aborted) await sub.delivery.acknowledge(proof, frame);
               }
             });
           } catch {
@@ -114,8 +136,11 @@ export class CourseAuthoringDeliveryService implements OnModuleDestroy {
           }
         },
       });
-    } catch {
+    } catch (error) {
       if (!controller.signal.aborted) {
+        if (members.length > 1 && error instanceof DeliveryError && error.status === 403) {
+          this.splitUntil.set(id, Date.now() + 5 * 60_000);
+        }
         const attempt = Math.min(6, (this.retries.get(id)?.attempt ?? 0) + 1);
         this.retries.set(id, { attempt, after: Date.now() + Math.random() * 1000 * 2 ** attempt });
         this.logger.warn("Authoring feed interrupted. Retrying with backoff.");

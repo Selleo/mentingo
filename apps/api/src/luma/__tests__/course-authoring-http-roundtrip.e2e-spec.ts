@@ -1,4 +1,6 @@
 import { randomUUID } from "node:crypto";
+import { access, rename, writeFile } from "node:fs/promises";
+import { setTimeout as delay } from "node:timers/promises";
 
 import { ReasoningEffort } from "@mentingo/luma-sdk";
 import { SUPPORTED_LANGUAGES, SYSTEM_ROLE_PERMISSIONS, SYSTEM_ROLE_SLUGS } from "@repo/shared";
@@ -7,6 +9,7 @@ import { eq } from "drizzle-orm";
 import sharp from "sharp";
 import httpRequest from "supertest";
 
+import { InstallationSigningService } from "src/integration/installation-signing.service";
 import { CourseAuthoringApplicationService } from "src/luma/course-authoring-application.service";
 import { CourseAuthoringContextBridgeRepository } from "src/luma/course-authoring-context-bridge.repository";
 import { CourseAuthoringDeliveryRepository } from "src/luma/course-authoring-delivery.repository";
@@ -83,6 +86,27 @@ integration("course authoring Core to AI HTTP roundtrip", () => {
       },
     ]);
     app = test.app;
+    // The TCP harness pairs the actual installation key with its disposable tenant.
+    const trustFile = process.env.AUTHORING_TEST_TRUST_FILE;
+    if (trustFile) {
+      const identity = await app.get(InstallationSigningService).register("http://127.0.0.1:49197");
+      await writeFile(
+        trustFile + ".new",
+        JSON.stringify({ ...identity, tenantId: test.defaultTenantId }),
+        { flag: "wx" },
+      );
+      await rename(trustFile + ".new", trustFile);
+      const deadline = Date.now() + 10_000;
+      while (
+        !(await access(trustFile + ".ready").then(
+          () => true,
+          () => false,
+        ))
+      ) {
+        if (Date.now() >= deadline) throw new Error("The Luma test directory was not installed");
+        await delay(50);
+      }
+    }
     db = app.get(DB);
     runner = app.get(TenantDbRunnerService);
     applicationService = app.get(CourseAuthoringApplicationService);
@@ -462,11 +486,7 @@ integration("course authoring Core to AI HTTP roundtrip", () => {
       if (!applyEvent) throw new Error("Missing autonomous apply event");
       const subscriber = await app.get(LumaService).subscriber();
       if (!subscriber) throw new Error("Missing tenant delivery binding");
-      const binding = await bridge.forDelivery(
-        actor.tenantId,
-        sessionId,
-        subscriber.member.bindingId,
-      );
+      const binding = await bridge.forDelivery(actor.tenantId, sessionId, subscriber.bindingId);
       expect(binding?.cursorSequence).toBeGreaterThanOrEqual(applyEvent.sequence);
       expect(page.events.some((item) => item.type === "question.created")).toBe(false);
     });

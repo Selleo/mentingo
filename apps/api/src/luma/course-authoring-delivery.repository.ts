@@ -1,20 +1,25 @@
 import { Inject, Injectable } from "@nestjs/common";
-import { and, eq, isNull, not, sql } from "drizzle-orm";
+import { and, eq, isNull, ne, not, or, sql } from "drizzle-orm";
 import { unionAll } from "drizzle-orm/pg-core";
 
 import { DatabasePg } from "src/common";
 import { DB } from "src/storage/db/db.providers";
-import { courseAuthoringContextBindings, courseAuthoringDrafts, secrets } from "src/storage/schema";
+import {
+  courseAuthoringContextBindings,
+  courseAuthoringDrafts,
+  courseAuthoringSubscriptions,
+} from "src/storage/schema";
 
 import type { Subscriber } from "./course-authoring-delivery.types";
 import type { PgColumn } from "drizzle-orm/pg-core";
 
+const subscriptions = courseAuthoringSubscriptions;
+
 // Expire health on the database clock so a dead replica cannot suppress recovery.
 function healthyDelivery(binding: PgColumn, tenantId: string) {
-  return sql`EXISTS (SELECT 1 FROM ${secrets} WHERE ${secrets.tenantId}=${tenantId}
-    AND ${secrets.secretName} LIKE 'authoring-proof-%'
-    AND ${secrets.metadata}->>'bindingId'=${binding}::text
-    AND (${secrets.metadata}->>'healthyUntil')::timestamptz > now())`;
+  return sql`EXISTS (SELECT 1 FROM ${subscriptions} WHERE ${subscriptions.tenantId}=${tenantId}
+    AND ${subscriptions.bindingId}=${binding}
+    AND ${subscriptions.healthyUntil} > now())`;
 }
 
 export function needsRecovery(binding: PgColumn, tenantId: string) {
@@ -56,24 +61,60 @@ export class CourseAuthoringDeliveryRepository {
     return rows.length > 0;
   }
 
-  async renew(sub: Subscriber, owner: string, healthy: boolean) {
-    const metadata = secrets.metadata;
+  /** Read public handles only. No signing material is stored on the tenant. */
+  async find(tenantId: string, originHash: string) {
+    const [row] = await this.db
+      .select()
+      .from(subscriptions)
+      .where(and(eq(subscriptions.tenantId, tenantId), eq(subscriptions.originHash, originHash)))
+      .limit(1);
+    return row;
+  }
+
+  /** A change of credential invalidates the previous replica's health and lease. */
+  async remember(tenantId: string, originHash: string, groupHash: string, bindingId: string) {
+    const [row] = await this.db
+      .insert(subscriptions)
+      .values({ tenantId, originHash, groupHash, bindingId })
+      .onConflictDoUpdate({
+        target: [subscriptions.tenantId, subscriptions.originHash],
+        set: { groupHash, bindingId, ownerId: null, leaseUntil: null, healthyUntil: null },
+        setWhere: or(
+          ne(subscriptions.groupHash, groupHash),
+          ne(subscriptions.bindingId, bindingId),
+        ),
+      })
+      .returning();
+    // Two replicas may enroll together. An identical retry must preserve the first healthy lease.
+    const current = row ?? (await this.find(tenantId, originHash));
+    if (!current || current.groupHash !== groupHash || current.bindingId !== bindingId) {
+      throw new Error("Course authoring subscription changed during enrollment");
+    }
+    return current;
+  }
+
+  async renew(
+    sub: Pick<Subscriber, "tenantId" | "id" | "group" | "bindingId">,
+    owner: string,
+    healthy: boolean,
+  ) {
     const rows = await this.db
-      .update(secrets)
+      .update(subscriptions)
       .set({
-        metadata: sql`${metadata} || jsonb_build_object(
-      'owner',${owner}::text,'until', now()+interval '30 seconds',
-      'healthyUntil',case when ${healthy}::boolean then now()+interval '20 seconds' else now() end)`,
+        ownerId: owner,
+        leaseUntil: sql`now() + interval '30 seconds'`,
+        healthyUntil: healthy ? sql`now() + interval '20 seconds'` : null,
       })
       .where(
         and(
-          eq(secrets.tenantId, sub.tenantId),
-          eq(secrets.id, sub.id),
-          sql`${metadata}->>'group'=${sub.group} AND ${metadata}->>'bindingId'=${sub.member.bindingId}
-          AND (${metadata}->>'owner'=${owner} OR ${metadata}->>'until' IS NULL OR (${metadata}->>'until')::timestamptz<=now())`,
+          eq(subscriptions.tenantId, sub.tenantId),
+          eq(subscriptions.id, sub.id),
+          eq(subscriptions.groupHash, sub.group),
+          eq(subscriptions.bindingId, sub.bindingId),
+          sql`(${subscriptions.ownerId}=${owner} OR ${subscriptions.leaseUntil} IS NULL OR ${subscriptions.leaseUntil}<=now())`,
         ),
       )
-      .returning({ id: secrets.id });
+      .returning({ id: subscriptions.id });
     return rows.length === 1;
   }
 }

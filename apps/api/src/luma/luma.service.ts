@@ -1,14 +1,13 @@
 import { createHash } from "node:crypto";
 
 import { createLumaClient, DeliveryError } from "@mentingo/luma-sdk";
-import { BadRequestException, NotFoundException, Injectable, Inject } from "@nestjs/common";
-import { and, eq, sql } from "drizzle-orm";
+import { BadRequestException, NotFoundException, Injectable } from "@nestjs/common";
 
-import { DatabasePg } from "src/common";
 import { EnvService } from "src/env/services/env.service";
+import { InstallationSigningService } from "src/integration/installation-signing.service";
 import { dbAls } from "src/storage/db/db-als.store";
-import { DB } from "src/storage/db/db.providers";
-import { secrets } from "src/storage/schema";
+
+import { CourseAuthoringDeliveryRepository } from "./course-authoring-delivery.repository";
 
 const fingerprint = (value: string) => createHash("sha256").update(value).digest("hex");
 
@@ -18,7 +17,8 @@ export class LumaService {
 
   constructor(
     private readonly envService: EnvService,
-    @Inject(DB) private readonly db: DatabasePg,
+    private readonly installationSigningService: InstallationSigningService,
+    private readonly courseAuthoringDeliveryRepository: CourseAuthoringDeliveryRepository,
   ) {}
 
   private async configuration() {
@@ -41,7 +41,12 @@ export class LumaService {
     const client = createLumaClient({
       ...config,
       authoringDelivery: {
-        resolve: async (create) => (await this.membership(config, create))?.member,
+        signedRequests: true,
+        resolve: async (create, target) => {
+          if (!target) throw new Error("An SDK with signed authoring request support is required");
+          const sub = await this.membership(config, create);
+          return sub?.authorize("request", target);
+        },
         onBound: (sessionId, bindingId) => this.enrolled.set(client, { sessionId, bindingId }),
       },
     });
@@ -73,47 +78,55 @@ export class LumaService {
     const origin = url.origin + url.pathname.replace(/\/$/, "");
     const client = createLumaClient(config);
     if (!client.delivery) return;
-    const secret = await this.envService.authoringProof(fingerprint(origin), create);
-    if (!secret) return;
+    const originHash = fingerprint(origin);
     const group = fingerprint(JSON.stringify([origin, apiKey]));
-    const meta = secret.metadata as { bindingId?: string; group?: string; retryAt?: number } | null;
-    let bindingId = meta?.bindingId;
-    if (!bindingId || group !== meta?.group) {
-      if (!bindingId && meta?.group === group && (meta.retryAt ?? 0) > Date.now()) return;
-      try {
-        bindingId = await client.delivery.enroll(secret.proof);
-      } catch (error) {
-        if (
-          bindingId ||
-          !(error instanceof DeliveryError) ||
-          ![404, 405].includes(error.status ?? 0)
-        )
-          throw error;
-        await this.db
-          .update(secrets)
-          .set({
-            metadata: sql`${JSON.stringify({ group, retryAt: Date.now() + 300000 })}::text::jsonb`,
-          })
-          .where(
-            and(
-              eq(secrets.id, secret.id),
-              eq(secrets.tenantId, tenantId),
-              sql`${secrets.metadata}->>'bindingId' IS NULL`,
-            ),
-          );
+    const apiKeyHash = fingerprint(apiKey);
+    const repository = this.courseAuthoringDeliveryRepository;
+    let subscription = await repository.find(tenantId, originHash);
+    if (!subscription && !create) return;
+
+    if (!subscription || subscription.groupHash !== group) {
+      const proof = await this.installationSigningService.signAuthoring(
+        tenantId,
+        url.origin,
+        apiKeyHash,
+        "enroll",
+        [],
+      );
+      // Unpaired installations keep the historical recovery path. Never downgrade a bound tenant.
+      if (!proof) {
+        if (subscription) throw new Error("Missing authoring installation identity");
         return;
       }
-      await this.db
-        .update(secrets)
-        .set({ metadata: sql`${JSON.stringify({ bindingId, group })}::text::jsonb` })
-        .where(and(eq(secrets.id, secret.id), eq(secrets.tenantId, tenantId)));
+      let bindingId: string;
+      try {
+        bindingId = await client.delivery.enroll(proof);
+      } catch (error) {
+        if (
+          !subscription &&
+          error instanceof DeliveryError &&
+          [404, 405].includes(error.status ?? 0)
+        )
+          return;
+        throw error;
+      }
+      subscription = await repository.remember(tenantId, originHash, group, bindingId);
     }
-    return {
-      tenantId,
-      group,
-      id: secret.id,
-      member: { bindingId, proof: secret.proof },
-      delivery: client.delivery,
+    const { id, bindingId } = subscription;
+    const authorize = async (
+      action: "stream" | "request" | "ack",
+      target: readonly string[] = [],
+    ) => {
+      const proof = await this.installationSigningService.signAuthoring(
+        tenantId,
+        url.origin,
+        apiKeyHash,
+        action,
+        [bindingId, ...target],
+      );
+      if (!proof) throw new Error("Missing authoring installation identity");
+      return { bindingId, proof };
     };
+    return { tenantId, group, id, bindingId, authorize, delivery: client.delivery };
   }
 }

@@ -503,6 +503,9 @@ initial brief. A component test alone does not establish document grounding.
 | Scenario | Verification | Boundary |
 | --- | --- | --- |
 | Tenants share a credential, a handler fails, or a replica loses ownership | `course-authoring-delivery.service.spec.ts` checks membership routing, acknowledgements, stream shutdown and splitting at 100 memberships | Controlled streams and storage |
+| A signed request loses its installation or enrollment is denied | `luma-tenant-attribution.spec.ts` checks that rejection never triggers an unsigned retry and previously bound credentials never downgrade | Loopback HTTP with simulated enrollment responses |
+| An installation is revoked while tenants share a feed | `course-authoring-delivery.service.spec.ts` checks isolation of rejected groups, shutdown during signing and fresh health after credential rotation | Controlled stream, no MC calls |
+| Two replicas enroll the same tenant and the credential later rotates | `course-authoring-transaction.e2e-spec.ts` checks subscription lease continuity and rejects renewals using the old group | Disposable Postgres database |
 | A notification arrives after 205 events or is delivered twice | The same suite checks three contiguous pages and skips a persisted duplicate | Controlled event pages |
 | Heartbeats stop and resume | `course-authoring-delivery.service.spec.ts` checks that the owner withdraws the healthy flag and restores it on a fresh heartbeat | Controlled clock and storage |
 | The browser leaves during autonomous editing | `course-authoring-background.service.spec.ts` checks that a healthy subscription suppresses the extra per-request watcher. `apps/api/src/luma/__tests__/course-authoring-http-roundtrip.e2e-spec.ts` checks coverage, exclusion from routine recovery, the persisted event cursor and the saved edit | Controlled stream in the unit test and real HTTP with controlled model responses in the integration test |

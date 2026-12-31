@@ -1,5 +1,7 @@
 import { randomUUID } from "node:crypto";
+import { setImmediate as flushSigning } from "node:timers/promises";
 
+import { DeliveryError } from "@mentingo/luma-sdk";
 import { FormatRegistry } from "@sinclair/typebox";
 import { validate } from "uuid";
 
@@ -26,7 +28,10 @@ describe("Course authoring background delivery", () => {
       tenantId: randomUUID(),
       id: randomUUID(),
       group: "shared",
-      member: { bindingId: randomUUID(), proof: "fake" },
+      bindingId: randomUUID(),
+      authorize: jest.fn(async function (this: { bindingId: string }, action: string) {
+        return { bindingId: this.bindingId, proof: action + "-" + randomUUID() };
+      }),
       delivery,
     }));
     let active = members[0];
@@ -58,7 +63,7 @@ describe("Course authoring background delivery", () => {
     expect(streams).toHaveLength(1);
     const target = members[1];
     const frame = {
-      bindingId: target.member.bindingId,
+      bindingId: target.bindingId,
       version: 1 as const,
       eventId: randomUUID(),
       lease: randomUUID(),
@@ -78,7 +83,18 @@ describe("Course authoring background delivery", () => {
     expect(draft.replayDelivery).toHaveBeenCalledTimes(1);
     await streams[0].onDelivery(frame);
     expect(runner.runWithTenant).toHaveBeenCalledWith(target.tenantId, expect.any(Function));
-    expect(acknowledge).toHaveBeenCalledWith(target.member, frame);
+    expect(target.authorize).toHaveBeenLastCalledWith("ack", [
+      frame.eventId,
+      frame.lease,
+      frame.generation,
+    ]);
+    expect(acknowledge).toHaveBeenCalledWith(
+      { bindingId: target.bindingId, proof: expect.stringMatching(/^ack-/) },
+      frame,
+    );
+    expect(streams[0].members.find((entry) => entry.bindingId === target.bindingId)?.proof).toMatch(
+      /^stream-/,
+    );
     service.onModuleDestroy();
     expect(streams[0].signal.aborted).toBe(true);
   });
@@ -87,6 +103,7 @@ describe("Course authoring background delivery", () => {
     jest.useFakeTimers();
     try {
       await service.reconcile();
+      await flushSigning();
       expect(leases.renew).toHaveBeenLastCalledWith(members[0], expect.any(String), false);
       streams[0].onHeartbeat();
       await service.reconcile();
@@ -108,12 +125,56 @@ describe("Course authoring background delivery", () => {
   it("shards at 100 and closes streams after losing replica leases", async () => {
     const { service, leases, streams } = setup(101);
     await service.reconcile();
+    await flushSigning();
     expect(streams.map((stream) => stream.members.length)).toEqual([100, 1]);
     leases.renew.mockResolvedValue(false);
     await service.reconcile();
     expect(streams.every((stream) => stream.signal.aborted)).toBe(true);
     service.onModuleDestroy();
   });
+  it("keeps a healthy tenant running when a shared batch loses authorization", async () => {
+    const { service, members, streams } = setup(2);
+    members[0].delivery.subscribe.mockRejectedValueOnce(new DeliveryError(403));
+    await service.reconcile();
+    await flushSigning();
+    await service.reconcile();
+    await flushSigning();
+    expect(streams.map((stream) => stream.members.length)).toEqual([1, 1]);
+    expect(members[0].authorize).toHaveBeenCalledTimes(2);
+    service.onModuleDestroy();
+  });
+
+  it("clears stream health when credentials change under an existing subscription", async () => {
+    const { service, members, leases, streams } = setup(1);
+    await service.reconcile();
+    await flushSigning();
+    streams[0].onHeartbeat();
+    members[0] = { ...members[0], group: "rotated" };
+    await service.reconcile();
+    await flushSigning();
+    expect(leases.renew).toHaveBeenLastCalledWith(members[0], expect.any(String), false);
+    expect(streams[0].signal.aborted).toBe(true);
+    expect(streams).toHaveLength(2);
+    service.onModuleDestroy();
+  });
+
+  it("does not reconnect after shutdown while awaiting signatures", async () => {
+    const { service, members, streams } = setup(1);
+    let release: () => void = jest.fn();
+    const pending = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    members[0].authorize.mockImplementationOnce(async () => {
+      await pending;
+      return { bindingId: members[0].bindingId, proof: "unused" };
+    });
+    await service.reconcile();
+    service.onModuleDestroy();
+    release();
+    await flushSigning();
+    expect(streams).toHaveLength(0);
+  });
+
   it("drains three contiguous pages and skips already persisted duplicate deliveries", async () => {
     const tenantId = randomUUID(),
       sessionId = randomUUID(),

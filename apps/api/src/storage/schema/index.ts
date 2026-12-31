@@ -3567,6 +3567,27 @@ export const courseAuthoringStagedAssets = pgTable(
   })),
 );
 
+/** Non-secret Luma handle and short cross-replica lease. Signing keys remain installation-scoped. */
+export const courseAuthoringSubscriptions = pgTable(
+  "course_authoring_subscriptions",
+  {
+    ...id,
+    tenantId,
+    originHash: text("origin_hash").notNull(),
+    groupHash: text("group_hash").notNull(),
+    bindingId: uuid("binding_id").notNull(),
+    ownerId: uuid("owner_id"),
+    leaseUntil: timestampWithTimezone({ name: "lease_until" }),
+    healthyUntil: timestampWithTimezone({ name: "healthy_until" }),
+  },
+  withTenantIdIndex("course_authoring_subscriptions", (table) => ({
+    originUnique: uniqueIndex("course_authoring_subscriptions_origin_unique").on(
+      table.tenantId,
+      table.originHash,
+    ),
+  })),
+);
+
 /** Durable Core identity and event cursor for an AI authoring conversation. */
 export const courseAuthoringContextBindings = pgTable(
   "course_authoring_context_bindings",
