@@ -116,6 +116,25 @@ export class InstallationSigningService {
     return { timestamp, keyId, proof: ["v1", keyId, nonce, signature].join(".") };
   }
 
+  /** A signature only authorizes this tenant, Luma deployment, credential, purpose and target. */
+  async signAuthoring(
+    tenantId: string,
+    audience: string,
+    apiKeyHash: string,
+    action: "enroll" | "request" | "stream" | "ack",
+    target: readonly string[],
+  ) {
+    const installation = await this.installation();
+    if (!installation) return;
+    const { proof, timestamp } = await this.proof(installation, "authoring-" + action + ":v1", [
+      tenantId,
+      audience,
+      apiKeyHash,
+      ...target,
+    ]);
+    return proof + "." + timestamp;
+  }
+
   async signVoiceSession(
     tenant: string,
     user: string,

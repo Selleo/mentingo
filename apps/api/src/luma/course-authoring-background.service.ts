@@ -1,10 +1,11 @@
-/** Best-effort notification for active requests. The scanner owns the durable cursor. */
+/** Best-effort session stream when neither the browser nor shared delivery covers a request. */
 import { Injectable, Logger } from "@nestjs/common";
 
 import { dbAls } from "src/storage/db/db-als.store";
 import { TenantDbRunnerService } from "src/storage/db/tenant-db-runner.service";
 
 import { CourseAuthoringContextBridgeService } from "./course-authoring-context-bridge.service";
+import { CourseAuthoringDeliveryRepository } from "./course-authoring-delivery.repository";
 import { LumaService } from "./luma.service";
 
 import type {
@@ -28,6 +29,7 @@ export class CourseAuthoringBackgroundService implements OnModuleDestroy {
     private readonly luma: LumaService,
     private readonly bridge: CourseAuthoringContextBridgeService,
     private readonly tenants: TenantDbRunnerService,
+    private readonly delivery: CourseAuthoringDeliveryRepository,
   ) {}
 
   private key(binding: Pick<CourseAuthoringWatch, "tenantId" | "courseId" | "sessionId">) {
@@ -100,6 +102,9 @@ export class CourseAuthoringBackgroundService implements OnModuleDestroy {
     const idle = setTimeout(() => stream.abort(), CourseAuthoringBackgroundService.IDLE_MS).unref();
     try {
       await this.tenants.runWithTenant(watch.tenantId, async () => {
+        // Check when the last viewer leaves, since delivery may have recovered since follow().
+        if (await this.delivery.coversSession(watch.tenantId, watch.sessionId)) return;
+        if (stream.signal.aborted) return;
         const client = await this.luma.getLumaClient();
         if (stream.signal.aborted) return;
         await client.authoring.subscribeEvents({

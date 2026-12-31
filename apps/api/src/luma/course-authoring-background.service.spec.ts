@@ -44,6 +44,7 @@ describe(CourseAuthoringBackgroundService.name, () => {
   const streams: SubscribeAuthoringEventsOptions[] = [];
   const acceptLiveApply = jest.fn();
   const acceptRealtimeEvent = jest.fn();
+  const coversSession = jest.fn().mockResolvedValue(false);
   const runWithTenant = jest.fn((_tenantId: string, callback: () => Promise<void>) => {
     expect(dbAls.getStore()).toBeUndefined();
     return callback();
@@ -63,6 +64,7 @@ describe(CourseAuthoringBackgroundService.name, () => {
       { getLumaClient: async () => ({ authoring: { subscribeEvents } }) } as never,
       { acceptLiveApply, acceptRealtimeEvent } as never,
       { runWithTenant } as never,
+      { coversSession } as never,
     );
   });
 
@@ -74,9 +76,32 @@ describe(CourseAuthoringBackgroundService.name, () => {
     jest.useRealTimers();
   });
 
+  it("uses shared delivery if it becomes healthy before the last viewer leaves", async () => {
+    const browser = viewer();
+    service.attach(browser);
+    service.follow(target);
+    expect(coversSession).not.toHaveBeenCalled();
+    coversSession.mockResolvedValueOnce(true);
+    browser.abort.abort();
+    await jest.advanceTimersByTimeAsync(0);
+    expect(coversSession).toHaveBeenCalledWith(target.tenantId, target.sessionId);
+    expect(subscribeEvents).not.toHaveBeenCalled();
+    service.follow({ ...target, requestId: "later" });
+    await jest.advanceTimersByTimeAsync(0);
+    expect(subscribeEvents).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not start a fallback after a viewer reconnects during the check", async () => {
+    const browser = viewer();
+    service.follow(target);
+    service.attach(browser);
+    await jest.advanceTimersByTimeAsync(0);
+    expect(subscribeEvents).not.toHaveBeenCalled();
+  });
+
   it("uses the authorized queue path, without retaining a caller's database transaction", async () => {
     dbAls.run({ tenantId: target.tenantId, trx: {} as never }, () => service.follow(target));
-    await Promise.resolve();
+    await jest.advanceTimersByTimeAsync(0);
     expect(runWithTenant).toHaveBeenCalledWith("tenant", expect.any(Function));
     expect(streams[0]).toMatchObject({ afterSequence: 6, sessionId: target.sessionId });
     const context = { ...apply, type: "context.requested" };
@@ -104,7 +129,7 @@ describe(CourseAuthoringBackgroundService.name, () => {
     "ignores an unrelated %s",
     async (field) => {
       service.follow(target);
-      await Promise.resolve();
+      await jest.advanceTimersByTimeAsync(0);
       await streams[0].onEvent({ ...apply, payload: { ...payload, [field]: "other" } });
       expect(acceptLiveApply).not.toHaveBeenCalled();
       await streams[0].onEvent({ ...apply, sequence: 8 });
@@ -116,7 +141,7 @@ describe(CourseAuthoringBackgroundService.name, () => {
     "leaves unreliable replay to the scanner",
     async (invalid) => {
       service.follow(target);
-      await Promise.resolve();
+      await jest.advanceTimersByTimeAsync(0);
       await streams[0].onEvent({ ...apply, ...invalid });
       expect(streams[0].signal?.aborted).toBe(true);
       expect(acceptLiveApply).not.toHaveBeenCalled();
@@ -127,12 +152,12 @@ describe(CourseAuthoringBackgroundService.name, () => {
   it("shares the browser stream, then resumes from the last safely processed event", async () => {
     const browser = viewer();
     service.follow(target);
-    await Promise.resolve();
+    await jest.advanceTimersByTimeAsync(0);
     await streams[0].onEvent({ ...apply, type: "task.running" });
     service.attach(browser);
     expect(streams[0].signal?.aborted).toBe(true);
     browser.abort.abort();
-    await Promise.resolve();
+    await jest.advanceTimersByTimeAsync(0);
     expect(streams).toHaveLength(2);
     expect(streams[1].afterSequence).toBe(7);
     await streams[1].onEvent({ ...apply, sequence: 8 });
@@ -145,16 +170,16 @@ describe(CourseAuthoringBackgroundService.name, () => {
     service.follow(target);
     service.dispatched(browser, target.requestId);
     browser.abort.abort();
-    await Promise.resolve();
+    await jest.advanceTimersByTimeAsync(0);
     expect(subscribeEvents).not.toHaveBeenCalled();
   });
 
   it("does not let a different tenant or a stale command suppress fresh work", async () => {
     service.attach({ ...viewer(), tenantId: "other" });
     service.follow(target);
-    await Promise.resolve();
+    await jest.advanceTimersByTimeAsync(0);
     service.follow({ ...target, afterSequence: 20, requestId: "new" });
-    await Promise.resolve();
+    await jest.advanceTimersByTimeAsync(0);
     await streams[0].onEvent(apply);
     expect(streams[0].signal?.aborted).toBe(true);
     expect(acceptLiveApply).not.toHaveBeenCalled();
@@ -167,7 +192,7 @@ describe(CourseAuthoringBackgroundService.name, () => {
   it("bounds concurrent watches, expires inactive ones and never retries a broken stream in a loop", async () => {
     for (let index = 0; index < 12; index += 1)
       service.follow({ ...target, sessionId: String(index) });
-    await Promise.resolve();
+    await jest.advanceTimersByTimeAsync(0);
     expect(streams).toHaveLength(8);
     await streams[0].onError?.({ code: "permission_revoked" } as never);
     expect(streams[0].signal?.aborted).toBe(true);
@@ -175,7 +200,7 @@ describe(CourseAuthoringBackgroundService.name, () => {
     expect(streams.every((stream) => stream.signal?.aborted)).toBe(true);
     expect(streams).toHaveLength(8);
     service.follow(target);
-    await Promise.resolve();
+    await jest.advanceTimersByTimeAsync(0);
     expect(streams).toHaveLength(9);
   });
 });

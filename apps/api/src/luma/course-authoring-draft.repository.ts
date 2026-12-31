@@ -6,6 +6,8 @@ import { DatabasePg } from "src/common";
 import { DB } from "src/storage/db/db.providers";
 import { courseAuthoringDrafts } from "src/storage/schema";
 
+import { needsRecovery } from "./course-authoring-delivery.repository";
+
 import type {
   CourseAuthoringDraftIdentity,
   CourseAuthoringInactiveDraftCursor,
@@ -58,10 +60,15 @@ export class CourseAuthoringDraftRepository {
   }
 
   /** Attaches the first Luma session ID and permits retries only for that same ID. */
-  async bindSession(tenantId: string, placeholderCourseId: string, sessionId: string) {
+  async bindSession(
+    tenantId: string,
+    placeholderCourseId: string,
+    sessionId: string,
+    deliveryBindingId?: string,
+  ) {
     const [draft] = await this.db
       .update(courseAuthoringDrafts)
-      .set({ lumaSessionId: sessionId, lastActivityAt: sql`now()` })
+      .set({ lumaSessionId: sessionId, deliveryBindingId, lastActivityAt: sql`now()` })
       .where(
         and(
           eq(courseAuthoringDrafts.tenantId, tenantId),
@@ -134,7 +141,25 @@ export class CourseAuthoringDraftRepository {
     if (!attached) throw new ConflictException("courseAuthoring.errors.selectionAlreadyApplied");
   }
 
-  /** Lists a fair, bounded batch for durable autonomous event replay. */
+  /** Protect replay against a wrong binding or a draft that has already become a course. */
+  async forDelivery(tenantId: string, sessionId: string, bindingId: string) {
+    const [row] = await this.db
+      .select()
+      .from(courseAuthoringDrafts)
+      .where(
+        and(
+          eq(courseAuthoringDrafts.tenantId, tenantId),
+          eq(courseAuthoringDrafts.lumaSessionId, sessionId),
+          eq(courseAuthoringDrafts.deliveryBindingId, bindingId),
+          isNull(courseAuthoringDrafts.courseId),
+          isNull(courseAuthoringDrafts.expiredAt),
+        ),
+      )
+      .limit(1);
+    return row;
+  }
+
+  /** Keep legacy and unhealthy sessions in the bounded recovery scan. */
   async pollable(tenantId: string, limit: number) {
     return this.db
       .select()
@@ -143,6 +168,7 @@ export class CourseAuthoringDraftRepository {
         and(
           eq(courseAuthoringDrafts.tenantId, tenantId),
           isNotNull(courseAuthoringDrafts.lumaSessionId),
+          needsRecovery(courseAuthoringDrafts.deliveryBindingId, tenantId),
           isNull(courseAuthoringDrafts.courseId),
           isNull(courseAuthoringDrafts.expiredAt),
         ),

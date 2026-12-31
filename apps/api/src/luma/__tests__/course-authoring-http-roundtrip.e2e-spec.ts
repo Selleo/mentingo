@@ -1,4 +1,6 @@
 import { randomUUID } from "node:crypto";
+import { access, rename, writeFile } from "node:fs/promises";
+import { setTimeout as delay } from "node:timers/promises";
 
 import { ReasoningEffort } from "@mentingo/luma-sdk";
 import { SUPPORTED_LANGUAGES, SYSTEM_ROLE_PERMISSIONS, SYSTEM_ROLE_SLUGS } from "@repo/shared";
@@ -7,8 +9,11 @@ import { eq } from "drizzle-orm";
 import sharp from "sharp";
 import httpRequest from "supertest";
 
+import { InstallationSigningService } from "src/integration/installation-signing.service";
 import { CourseAuthoringApplicationService } from "src/luma/course-authoring-application.service";
-import { CourseAuthoringContextBridgeService } from "src/luma/course-authoring-context-bridge.service";
+import { CourseAuthoringContextBridgeRepository } from "src/luma/course-authoring-context-bridge.repository";
+import { CourseAuthoringDeliveryRepository } from "src/luma/course-authoring-delivery.repository";
+import { CourseAuthoringDeliveryService } from "src/luma/course-authoring-delivery.service";
 import { LumaService } from "src/luma/luma.service";
 import { authoringSessionSchema } from "src/luma/schema/course-authoring-session.schema";
 import * as outboxConstants from "src/outbox/outbox.constants";
@@ -81,6 +86,27 @@ integration("course authoring Core to AI HTTP roundtrip", () => {
       },
     ]);
     app = test.app;
+    // The TCP harness pairs the actual installation key with its disposable tenant.
+    const trustFile = process.env.AUTHORING_TEST_TRUST_FILE;
+    if (trustFile) {
+      const identity = await app.get(InstallationSigningService).register("http://127.0.0.1:49197");
+      await writeFile(
+        trustFile + ".new",
+        JSON.stringify({ ...identity, tenantId: test.defaultTenantId }),
+        { flag: "wx" },
+      );
+      await rename(trustFile + ".new", trustFile);
+      const deadline = Date.now() + 10_000;
+      while (
+        !(await access(trustFile + ".ready").then(
+          () => true,
+          () => false,
+        ))
+      ) {
+        if (Date.now() >= deadline) throw new Error("The Luma test directory was not installed");
+        await delay(50);
+      }
+    }
     db = app.get(DB);
     runner = app.get(TenantDbRunnerService);
     applicationService = app.get(CourseAuthoringApplicationService);
@@ -108,10 +134,12 @@ integration("course authoring Core to AI HTTP roundtrip", () => {
       ).id;
     });
 
-    const login = await httpRequest(app.getHttpServer()).post("/api/auth/login").send({
-      email: actorUser.email,
-      password: actorUser.credentials?.password,
-    });
+    const login = await httpRequest(app.getHttpServer())
+      .post("/api/auth/login")
+      .send({
+        email: actorUser.email,
+        password: actorUser.credentials?.password,
+      });
     expect(login.status).toBe(201);
     const rawCookies: unknown = login.headers["set-cookie"];
     if (Array.isArray(rawCookies)) {
@@ -341,7 +369,8 @@ integration("course authoring Core to AI HTTP roundtrip", () => {
         const snapshot = snapshotResponse.body.data as Awaited<
           ReturnType<CourseAuthoringSessionService["get"]>
         >;
-        expect(snapshot.records.some((record) => record.kind === "application")).toBe(true);
+        // Session-wide receipts are projected separately from request-scoped turn records.
+        expect(snapshot.applicationDelta?.appliedOperationIds).toEqual([operations[0].operationId]);
         expect(
           snapshot.turns?.some((turn) =>
             turn.parts.some(
@@ -379,6 +408,20 @@ integration("course authoring Core to AI HTTP roundtrip", () => {
         .send({ commandId: randomUUID(), language: SUPPORTED_LANGUAGES.EN })
         .expect(201);
       const { sessionId } = openResponse.body.data as { sessionId: string };
+      // Start the shared stream before the command. The short-lived per-request watcher
+      // could otherwise save the course by itself, masking a broken delivery path.
+      const delivery = app.get(CourseAuthoringDeliveryService);
+      const subscriptions = app.get(CourseAuthoringDeliveryRepository);
+      for (let attempt = 0; attempt < 30; attempt++) {
+        await delivery.reconcile();
+        if (await subscriptions.coversSession(actor.tenantId, sessionId)) break;
+        await new Promise((resolve) => setTimeout(resolve, 250));
+      }
+      expect(await subscriptions.coversSession(actor.tenantId, sessionId)).toBe(true);
+      const bridge = app.get(CourseAuthoringContextBridgeRepository);
+      expect(await bridge.pollableBindings(actor.tenantId, 50)).not.toContainEqual(
+        expect.objectContaining({ sessionId }),
+      );
       const contextResponse = await httpRequest(app.getHttpServer())
         .get(`${basePath}/context`)
         .query({ language: SUPPORTED_LANGUAGES.EN })
@@ -420,8 +463,8 @@ integration("course authoring Core to AI HTTP roundtrip", () => {
       const originalTitle = context.title;
       let updatedTitle: string | undefined;
       for (let attempt = 0; attempt < 120; attempt += 1) {
-        // Jest disables ScheduleModule; invoke the server-side sweep that cron runs in production.
-        await app.get(CourseAuthoringContextBridgeService).pollDisconnectedSessions();
+        // The schedule is disabled in Jest. Never invoke the recovery scanner in this proof.
+        if (attempt % 10 === 0) await delivery.reconcile();
         const [course] = await db
           .select({ title: courses.title })
           .from(courses)
@@ -436,12 +479,15 @@ integration("course authoring Core to AI HTTP roundtrip", () => {
       expect(updatedTitle).toContain("shortened");
       const client = await app.get(LumaService).getLumaClient();
       const page = await client.authoring.getEvents({ sessionId, afterSequence: 0, limit: 100 });
-      expect(
-        page.events.some(
-          (item) =>
-            item.type === "autonomous.apply_requested" && item.payload.requestId === requestId,
-        ),
-      ).toBe(true);
+      const applyEvent = page.events.find(
+        (item) =>
+          item.type === "autonomous.apply_requested" && item.payload.requestId === requestId,
+      );
+      if (!applyEvent) throw new Error("Missing autonomous apply event");
+      const subscriber = await app.get(LumaService).subscriber();
+      if (!subscriber) throw new Error("Missing tenant delivery binding");
+      const binding = await bridge.forDelivery(actor.tenantId, sessionId, subscriber.bindingId);
+      expect(binding?.cursorSequence).toBeGreaterThanOrEqual(applyEvent.sequence);
       expect(page.events.some((item) => item.type === "question.created")).toBe(false);
     });
   }, 180000);
@@ -478,7 +524,11 @@ async function waitForProposal(
       const payload = record.payload as {
         id: string;
         revision: number;
-        operations: Array<{ type: string; payload: { title?: string | null } }>;
+        operations: Array<{
+          operationId: string;
+          type: string;
+          payload: { title?: string | null };
+        }>;
       };
       return { id: payload.id, revision: payload.revision, operations: payload.operations };
     }

@@ -2052,6 +2052,20 @@
       "when": 1798629386564,
       "tag": "0292_add_assessment_question_lineage",
       "breakpoints": true
+    },
+    {
+      "idx": 293,
+      "version": "7",
+      "when": 1798710471549,
+      "tag": "0293_authoring_delivery_binding",
+      "breakpoints": true
+    },
+    {
+      "idx": 294,
+      "version": "7",
+      "when": 1798710474657,
+      "tag": "0294_authoring_subscription_tenant_isolation",
+      "breakpoints": true
     }
   ]
 }

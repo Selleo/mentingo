@@ -3480,6 +3480,7 @@ export const courseAuthoringDrafts = pgTable(
       .references(() => users.id, { onDelete: "cascade" }),
     creationCommandId: uuid("creation_command_id").notNull(),
     lumaSessionId: uuid("luma_session_id"),
+    deliveryBindingId: uuid("delivery_binding_id"),
     cursorSequence: integer("cursor_sequence").notNull().default(0),
     lastPolledAt: timestampWithTimezone({ name: "last_polled_at" }).notNull().defaultNow(),
     courseId: uuid("course_id").references(() => courses.id, { onDelete: "cascade" }),
@@ -3566,6 +3567,27 @@ export const courseAuthoringStagedAssets = pgTable(
   })),
 );
 
+/** Non-secret Luma handle and short cross-replica lease. Signing keys remain installation-scoped. */
+export const courseAuthoringSubscriptions = pgTable(
+  "course_authoring_subscriptions",
+  {
+    ...id,
+    tenantId,
+    originHash: text("origin_hash").notNull(),
+    groupHash: text("group_hash").notNull(),
+    bindingId: uuid("binding_id").notNull(),
+    ownerId: uuid("owner_id"),
+    leaseUntil: timestampWithTimezone({ name: "lease_until" }),
+    healthyUntil: timestampWithTimezone({ name: "healthy_until" }),
+  },
+  withTenantIdIndex("course_authoring_subscriptions", (table) => ({
+    originUnique: uniqueIndex("course_authoring_subscriptions_origin_unique").on(
+      table.tenantId,
+      table.originHash,
+    ),
+  })),
+);
+
 /** Durable Core identity and event cursor for an AI authoring conversation. */
 export const courseAuthoringContextBindings = pgTable(
   "course_authoring_context_bindings",
@@ -3578,6 +3600,7 @@ export const courseAuthoringContextBindings = pgTable(
     sessionId: uuid("session_id").notNull(),
     actorId: uuid("actor_id").notNull(),
     language: text("language").notNull(),
+    deliveryBindingId: uuid("delivery_binding_id"),
     cursorSequence: integer("cursor_sequence").notNull().default(0),
     ...timestamps,
   },

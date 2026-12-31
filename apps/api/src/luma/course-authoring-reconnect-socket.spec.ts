@@ -11,6 +11,7 @@ import { WsJwtGuard } from "src/websocket/guards/ws-jwt.guard";
 
 import { CourseAuthoringBackgroundService } from "./course-authoring-background.service";
 import { CourseAuthoringContextBridgeService } from "./course-authoring-context-bridge.service";
+import { CourseAuthoringDeliveryRepository } from "./course-authoring-delivery.repository";
 import { CourseAuthoringSessionService } from "./course-authoring-session.service";
 import { CourseAuthoringGateway } from "./course-authoring.gateway";
 import { LumaService } from "./luma.service";
@@ -79,6 +80,10 @@ it("recovers the same authoring session across browser reconnects, stream closur
       {
         provide: CourseAuthoringContextBridgeService,
         useValue: { acceptRealtimeEvent: jest.fn() },
+      },
+      {
+        provide: CourseAuthoringDeliveryRepository,
+        useValue: { coversSession: jest.fn().mockResolvedValue(false) },
       },
       {
         provide: LumaService,
