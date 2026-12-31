@@ -2773,7 +2773,8 @@
         "managed_group_results": "Ergebnisse verwalteter Gruppen",
         "phishing": "Phishing-Simulationen",
         "todo_task": "Aufgaben",
-        "forum": "Forum"
+        "forum": "Forum",
+        "subscription": "Abonnement"
       },
       "descriptions": {
         "phishing_manage": "Phishing-Simulationen erstellen und verwalten.",
@@ -2880,7 +2881,8 @@
         "forum_post_create": "Kann in Forenthemen antworten.",
         "forum_post_delete": "Kann beliebige Forenbeiträge löschen.",
         "forum_post_react": "Kann auf Forenbeiträge reagieren.",
-        "directory_sync_manage": "Google-Workspace-Verzeichnissynchronisierung konfigurieren."
+        "directory_sync_manage": "Google-Workspace-Verzeichnissynchronisierung konfigurieren.",
+        "subscription_manage": "Das Mentingo-Abonnement der Organisation kaufen und verwalten."
       }
     },
     "dropdown": {
@@ -5509,7 +5511,8 @@
       "loginMethods": "Anmeldemethoden",
       "platformCustomization": "Plattformanpassung",
       "features": "Funktionen",
-      "integrations": "Integrationen"
+      "integrations": "Integrationen",
+      "billing": "Abrechnung"
     },
     "breadcrumbs": {
       "settings": "Einstellungen"
@@ -7215,7 +7218,8 @@
       "mfaAlreadyEnabled": "Die Zwei-Faktor-Authentifizierung ist bereits aktiviert.",
       "mfaCodeAlreadyUsed": "Dieser Code wurde bereits verwendet. Warte auf einen neuen Code in deiner Authenticator-App und versuche es erneut.",
       "invalidMfaCode": "Gib einen gültigen sechsstelligen Authentifizierungscode ein.",
-      "invalidSettingsUpdate": "Diese Sicherheitseinstellungen können hier nicht geändert werden."
+      "invalidSettingsUpdate": "Diese Sicherheitseinstellungen können hier nicht geändert werden.",
+      "userLimitExceeded": "Ihre Organisation hat mehr Benutzer, als ihr Tarif erlaubt. Deshalb können sich derzeit nur Administratoren anmelden. Ihr Konto und Ihr Fortschritt bleiben erhalten. Bitte wenden Sie sich an Ihren Administrator."
     }
   },
   "sessionRevocation": {
@@ -7251,6 +7255,10 @@
   "tenantInactive": {
     "title": "Organisation deaktiviert",
     "description": "Dieser Arbeitsbereich ist derzeit inaktiv. Wenn Sie glauben, dass es sich hierbei um einen Fehler handelt, wenden Sie sich an Ihren Administrator, um den Zugriff wiederherzustellen."
+  },
+  "signInRestricted": {
+    "title": "Derzeit können sich nur Administratoren anmelden",
+    "action": "Als Administrator anmelden"
   },
   "integrationApiKey": {
     "title": "Integrations-API-Schlüssel",
@@ -11424,6 +11432,239 @@
       "dialogTitle": "Deine Abzeichen",
       "dialogDescription": "Erreicht: {{earned}} von {{total}}. Abzeichen werden automatisch vergeben, sobald du die Bedingung erfüllst.",
       "toEarn": "noch offen"
+    }
+  },
+  "tenantSubscription": {
+    "unavailable": {
+      "title": "Die Abrechnung ist nicht verfügbar"
+    },
+    "supportMode": {
+      "title": "Sie sehen dies im Support-Modus"
+    },
+    "approval": {
+      "title": "Wir prüfen Ihr Unternehmen",
+      "description": "Vor der ersten Zahlung prüfen wir jedes Unternehmen und seine Steuernummer. Den Preis sehen Sie schon jetzt unten. Bezahlen können Sie hier, sobald wir Ihre Angaben freigegeben haben."
+    },
+    "checkout": {
+      "activating": {
+        "title": "Zahlung eingegangen, Aktivierung läuft",
+        "description": "Wir richten Ihre Plätze und Plugins ein. Das dauert meist weniger als eine Minute."
+      },
+      "active": {
+        "title": "Ihr Abonnement ist aktiv",
+        "description": "Die Zahlung ist bestätigt. Ihre Plätze und Plugins sind bereit."
+      },
+      "confirming": {
+        "title": "Ihre Zahlung wird bestätigt",
+        "description": "Das dauert meist weniger als eine Minute. Falls es länger dauert, zahlen Sie nicht noch einmal. Kontaktieren Sie uns, wir prüfen es."
+      },
+      "cancelled": {
+        "title": "Zahlung nicht abgeschlossen",
+        "description": "Sie haben die Zahlungsseite verlassen, es wurde nichts abgebucht. Sie können unten erneut bestellen."
+      },
+      "accepted": {
+        "title": "Ihre Zahlungen sind eingerichtet",
+        "description": "Es wurde nichts abgebucht. Die erste Zahlung erfolgt am {{date}}."
+      },
+      "changed": {
+        "title": "Ihre Änderung ist aktiv",
+        "description": "Die Zahlung ist bestätigt und das Hinzugefügte steht bereit."
+      },
+      "failed": {
+        "title": "Zahlung nicht abgeschlossen",
+        "description": "Die Zahlung ist fehlgeschlagen, daher hat sich nichts geändert. Sie können es erneut versuchen."
+      },
+      "underReview": {
+        "title": "Wir prüfen Ihre Zahlung",
+        "description": "Ihre Zahlung ist eingegangen, nachdem der betreffende Zeitraum beendet war. Die Änderung wurde daher nicht vorgenommen. Wir erstatten den Betrag oder schreiben ihn gut. Zahlen Sie nicht erneut."
+      },
+      "settled": {
+        "title": "Ihre Zahlung wurde erstattet oder gutgeschrieben",
+        "description": "Die Änderung wurde nicht vorgenommen. Sie können sie erneut bestellen."
+      }
+    },
+    "pastDue": {
+      "title": "Die letzte Zahlung ist fehlgeschlagen",
+      "description": "Die Verlängerung konnte nicht abgebucht werden. Zahlen Sie bis {{date}}, um Ihren Zugang zu behalten.",
+      "descriptionWithoutDate": "Die Verlängerung konnte nicht abgebucht werden. Zahlen Sie, um Ihren Zugang zu behalten.",
+      "pay": "Jetzt zahlen"
+    },
+    "statuses": {
+      "active": "Aktiv",
+      "cancelling": "Endet nach dem bezahlten Zeitraum",
+      "past_due": "Zahlung fehlgeschlagen",
+      "ended": "Beendet"
+    },
+    "intervals": {
+      "monthly": "Monatliche Zahlung",
+      "yearly": "Jährliche Zahlung"
+    },
+    "plugins": {
+      "competencies": "Kompetenzen",
+      "phishing": "Phishing-Simulationen",
+      "content-marketplace": "Content-Marktplatz"
+    },
+    "company": {
+      "title": "Unternehmensdaten",
+      "description": "Für Vertrag und Rechnungen. Wir prüfen sie vor der ersten Zahlung.",
+      "approvedDescription": "Diese Angaben sind freigegeben. Änderungen an Firmenname, Land oder Steuernummer müssen vor dem nächsten Kauf erneut geprüft werden.",
+      "companyName": "Firmenname",
+      "taxId": "USt-IdNr.",
+      "country": "Land",
+      "countryPlaceholder": "Land auswählen",
+      "countryHelp": "Ihr Unternehmen ist außerhalb der EU registriert? Kontaktieren Sie uns.",
+      "address": "Firmenadresse",
+      "billingEmail": "E-Mail für die Abrechnung",
+      "billingEmailHelp": "Hierhin senden wir Zahlungsnachrichten und Links zum Wiederherstellen des Zugangs.",
+      "language": "Sprache der Abrechnung",
+      "saved": "Unternehmensdaten gespeichert.",
+      "validation": {
+        "required": "Füllen Sie dieses Feld aus.",
+        "tooLong": "Der Text ist zu lang.",
+        "email": "Geben Sie eine gültige E-Mail-Adresse ein."
+      }
+    },
+    "plan": {
+      "title": "Plan auswählen",
+      "description": "Der Preis hängt von der Anzahl der Plätze ab. Den genauen Betrag sehen Sie vor der Bestellung.",
+      "seats": "Plätze",
+      "seatsHelp": "Aktive Benutzer: {{users}}. Sie benötigen mindestens so viele Plätze.",
+      "interval": "Zahlung",
+      "plugins": "Plugins",
+      "showPrice": "Preis anzeigen",
+      "pluginOn": "Aktiv",
+      "pluginNotSetUp": "Kontaktieren Sie uns, um dies einzurichten.",
+      "pluginEndsOn": "Wird am {{date}} abgeschaltet, wenn Sie es nicht hinzufügen.",
+      "pluginEndsWithPurchase": "Wird mit Ihrer Zahlung abgeschaltet, wenn Sie es nicht hinzufügen."
+    },
+    "summary": {
+      "title": "Ihre Bestellung",
+      "noPrice": "Der Preis konnte nicht angezeigt werden",
+      "changePlan": "Ändern",
+      "platform": "Mentingo, Plätze: {{seats}}",
+      "net": "Netto",
+      "vat": "MwSt. ({{rate}})",
+      "gross": "Jetzt zu zahlen",
+      "cancellation": "Sie können jederzeit in diesen Einstellungen kündigen. Der Zugang bleibt bis zum Ende des bezahlten Zeitraums bestehen.",
+      "noRefunds": "Zahlungen werden nicht erstattet, sofern das Gesetz es nicht verlangt.",
+      "orderAndPay": "Zahlungspflichtig bestellen",
+      "renewal": {
+        "monthly": "Verlängert sich automatisch jeden Monat für {{amount}}, das nächste Mal am {{date}}.",
+        "yearly": "Verlängert sich automatisch jedes Jahr für {{amount}}, das nächste Mal am {{date}}."
+      }
+    },
+    "confirmation": {
+      "accept": "Ich akzeptiere:",
+      "soleTrader": "Ich bin Einzelunternehmer/in.",
+      "earlyStart": "Ich bitte Mentingo, sofort mit der Leistung zu beginnen. Mir ist bekannt, dass ich für die erbrachte Zeit zahle, falls ich ein Widerrufsrecht habe und es ausübe.",
+      "professionalPurchase": "Dieser Kauf gehört zu meiner beruflichen Tätigkeit (optional).",
+      "documents": {
+        "terms": "Nutzungsbedingungen",
+        "data_processing": "Vertrag zur Auftragsverarbeitung"
+      }
+    },
+    "details": {
+      "title": "Ihr Abonnement",
+      "description": "Ändern Sie Tarif oder Karte oder kündigen Sie jederzeit.",
+      "noPlugins": "Keine",
+      "renewsOn": "Verlängert sich am",
+      "endsOn": "Zugang endet am",
+      "renewalPrice": "Betrag der Verlängerung",
+      "resumed": "Ihr Abonnement verlängert sich wieder.",
+      "cancel": "Abonnement kündigen",
+      "changeCard": "Karte ändern",
+      "changePlan": "Tarif ändern",
+      "resume": "Abonnement behalten",
+      "firstPaymentOn": "Erste Zahlung am",
+      "firstPaymentAmount": "Betrag der ersten Zahlung",
+      "free": "Kostenlos",
+      "freeEnding": "Endet bald"
+    },
+    "errors": {
+      "unavailable": "Die Abrechnung ist gerade nicht erreichbar. Versuchen Sie es gleich noch einmal.",
+      "supportModeBlocked": "Im Support-Modus können Sie die Abrechnung nur ansehen. Änderungen und Käufe nimmt ein Administrator des Unternehmens vor.",
+      "purchasesUnavailable": "Hier kann derzeit nichts gekauft werden. Kontaktieren Sie uns.",
+      "invalidDetails": "Prüfen Sie die Angaben und versuchen Sie es erneut.",
+      "accountRequired": "Speichern Sie vor der Bestellung Ihre Unternehmensdaten.",
+      "accountLocked": "Das Land kann während eines laufenden Abonnements oder einer Zahlung nicht geändert werden.",
+      "accountLockedByPayment": "Firmenname und Steuernummer können während einer Zahlung nicht geändert werden.",
+      "alreadySubscribed": "Ihre Organisation hat bereits ein Abonnement.",
+      "approvalRequired": "Wir müssen Ihr Unternehmen freigeben, bevor Sie zahlen können.",
+      "checkoutBeingPrepared": "Ein anderer Kauf wird vorbereitet. Versuchen Sie es gleich noch einmal.",
+      "countryNotSupported": "Unternehmen außerhalb der EU können noch nicht online zahlen. Kontaktieren Sie uns.",
+      "invalidPolishTaxId": "Geben Sie eine gültige polnische Steuernummer (NIP) ein.",
+      "legalDocumentsChanged": "Die Dokumente haben sich geändert. Lesen und akzeptieren Sie die aktuellen Fassungen.",
+      "paymentBeingConfirmed": "Eine Zahlung wird bereits bestätigt. Zahlen Sie nicht noch einmal.",
+      "phishingNotSetUp": "Phishing-Simulationen müssen vor dem Kauf eingerichtet werden. Kontaktieren Sie uns.",
+      "priceChanged": "Der Preis hat sich geändert. Prüfen Sie die neue Übersicht.",
+      "seatsBelowUsers": "Wählen Sie mindestens so viele Plätze, wie Sie aktive Benutzer haben, oder archivieren Sie zuerst einige.",
+      "seatsNeedQuote": "Für so viele Plätze ist ein individuelles Angebot nötig. Kontaktieren Sie uns.",
+      "usersUnknown": "Die Zahl Ihrer aktiven Benutzer konnte nicht geprüft werden. Versuchen Sie es gleich noch einmal.",
+      "changesUnavailable": "Dieses Abonnement kann hier nicht geändert werden. Kontaktieren Sie uns für Änderungen.",
+      "noSubscription": "Ihre Organisation hat kein aktives Abonnement.",
+      "nothingOverdue": "Es ist keine Zahlung überfällig.",
+      "nothingToChange": "Das ist bereits Ihr Tarif. Wählen Sie etwas anderes, um ihn zu ändern.",
+      "payOverdueFirst": "Bezahlen Sie die überfällige Verlängerung, bevor Sie den Tarif ändern.",
+      "renewalInProgress": "Ihr Abonnement verlängert sich gerade. Versuchen Sie es später erneut.",
+      "resumeFirst": "Nehmen Sie die Kündigung zurück, bevor Sie den Tarif ändern.",
+      "invitationChanged": "Dieses Angebot hat sich geändert oder ist nicht mehr verfügbar. Prüfen Sie das aktuelle.",
+      "cancellationChanged": "Die Folgen der Kündigung haben sich geändert, seit Sie diese Seite geöffnet haben. Prüfen Sie sie und bestätigen Sie erneut.",
+      "invoicedPeriodRunning": "Ihre Organisation hat den aktuellen Zeitraum bereits per Rechnung bezahlt. Sie können online kaufen, sobald er endet.",
+      "orderNotFound": "Diese Bestellung wurde nicht gefunden."
+    },
+    "change": {
+      "title": "Tarif ändern",
+      "description": "Zusätzliche Plätze bezahlen Sie jetzt. Neue Plugins können sofort oder mit der nächsten Zahlung starten. Weniger Plätze, entfernte Plugins und ein anderes Zahlungsintervall gelten ab der nächsten Verlängerung.",
+      "summaryTitle": "Ihre Änderung",
+      "summaryDescription": "Prüfen Sie, was Sie jetzt zahlen und wie sich Ihr Abonnement verlängert.",
+      "notPossible": "Diese Änderung ist nicht möglich",
+      "now": "Jetzt",
+      "nothingNow": "Jetzt ändert sich nichts und es ist nichts zu zahlen.",
+      "proration": "Sie zahlen nur für die verbleibende Zeit bis {{date}}.",
+      "freeUntilRenewal": "Bis {{date}} ist dies kostenlos.",
+      "fromRenewal": "Ab {{date}}",
+      "withVat": "{{amount}} inkl. MwSt.",
+      "confirm": "Änderung bestätigen",
+      "saved": "Ihre Änderung wurde gespeichert.",
+      "descriptionBeforeFirstPayment": "Änderungen gelten ab der ersten Zahlung. Nur neue Plugins können sofort starten, wenn Sie die Zeit bis dahin bezahlen."
+    },
+    "cancellation": {
+      "title": "Abonnement kündigen",
+      "keep": "Abonnement behalten",
+      "confirm": "Abonnement kündigen",
+      "accessUntil": "Ihr Abonnement verlängert sich nicht. Alle behalten den Zugang bis {{date}}.",
+      "resumable": "Bis dahin können Sie die Kündigung zurücknehmen.",
+      "overdue": "Die Verlängerung ist nicht bezahlt. Ihr Abonnement und der Zugang aller Nutzer enden daher sofort. Die unbezahlte Verlängerung wird storniert und nicht abgebucht.",
+      "dataKept": "Nach dem Ende des Zugangs stellt ein neuer Kauf ihn wieder her, sofern die Daten Ihrer Organisation noch nicht gelöscht wurden.",
+      "saved": "Ihr Abonnement wurde gekündigt."
+    },
+    "scheduledChange": {
+      "title": "Änderung zum {{date}}",
+      "description": "Plätze: {{seats}}. Plugins: {{plugins}}. {{interval}}.",
+      "withdraw": "Änderung zurücknehmen"
+    },
+    "invitation": {
+      "title": "Ihr Angebot",
+      "firstPayment": "Erste Zahlung am {{date}}",
+      "accept": "Annehmen und Karte hinzufügen",
+      "description": "Jetzt wird nichts abgebucht. Die erste Zahlung erfolgt am {{date}}, wenn Ihr aktueller Zeitraum endet. Bis dahin bleiben Plätze und Plugins unverändert."
+    },
+    "beforeFirstPayment": {
+      "title": "Ihr Tarif hat noch nicht begonnen",
+      "description": "Ihre aktuellen Plätze und Plugins bleiben bis zum {{date}}. Dann beginnen dieser Tarif und seine Zahlungen.",
+      "pluginsEnding": "Diese Plugins sind jetzt aktiv, aber nicht in diesem Tarif enthalten: {{plugins}}. Sie werden am {{date}} abgeschaltet, wenn Sie sie nicht hinzufügen.",
+      "pluginsEndingTitle": "Einige Plugins werden abgeschaltet"
+    },
+    "pluginStart": {
+      "title": "Wann sollen neue Plugins starten?",
+      "now": "Sofort",
+      "now_description": "Sie zahlen jetzt für die Zeit bis zum {{date}}.",
+      "next_payment": "Mit der nächsten Zahlung am {{date}}",
+      "next_payment_description": "Sie zahlen dafür jetzt nichts."
+    },
+    "invoicedPeriod": {
+      "title": "Bereits per Rechnung bezahlt",
+      "description": "Ihre Organisation hat den aktuellen Zeitraum bereits bezahlt. Sie können ab dem {{date}} online kaufen."
     }
   },
   "pageDescriptions": {

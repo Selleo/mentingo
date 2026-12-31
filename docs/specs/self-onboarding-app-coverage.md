@@ -66,8 +66,8 @@ checks flow IDs, stable video keys and exactly-once assignment into groups of at
 legacy watch paths may remain for change detection when other current implementation evidence exists.
 Tests also retain a fingerprint of the original contracts and groups to detect accidental rewrites.
 
-Two utility destinations are explicitly outside contextual area suggestions: `/tenant-inactive`
-displays availability state rather than a usable product task; `/helpdesk/tutorials` is the tutorial
+Three utility destinations are explicitly outside contextual area suggestions: `/tenant-inactive`
+and `/sign-in-restricted` display availability state rather than a usable product task; `/helpdesk/tutorials` is the tutorial
 playback destination itself. Account OAuth consent belongs to Account access. The
 `release-films-business-spec.md` is excluded from the app capability audit because it describes
 production infrastructure, rather than an end-user feature. The self-onboarding business spec is

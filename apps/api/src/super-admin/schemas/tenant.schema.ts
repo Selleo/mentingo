@@ -26,6 +26,11 @@ export const tenantMaxUsersSchema = Type.Union([Type.Integer({ minimum: 1 }), Ty
 
 export const tenantMaxUsersOverflowPercentageSchema = Type.Integer({ minimum: 0, maximum: 100 });
 
+export const tenantUserLimitEnforcedFromSchema = Type.Union([
+  Type.String({ format: "date-time" }),
+  Type.Null(),
+]);
+
 export const tenantResponseSchema = Type.Object({
   id: UUIDSchema,
   name: Type.String(),
@@ -36,6 +41,7 @@ export const tenantResponseSchema = Type.Object({
   accessEndedPageUrl: tenantAccessEndedPageUrlSchema,
   maxUsers: tenantMaxUsersSchema,
   maxUsersOverflowPercentage: tenantMaxUsersOverflowPercentageSchema,
+  userLimitEnforcedFrom: tenantUserLimitEnforcedFromSchema,
   createdAt: Type.String(),
   updatedAt: Type.String(),
 });
@@ -117,6 +123,7 @@ export const updateTenantSchema = Type.Object(
     accessEndedPageUrl: Type.Optional(tenantAccessEndedPageUrlSchema),
     maxUsers: Type.Optional(tenantMaxUsersSchema),
     maxUsersOverflowPercentage: Type.Optional(tenantMaxUsersOverflowPercentageSchema),
+    userLimitEnforcedFrom: Type.Optional(tenantUserLimitEnforcedFromSchema),
   },
   { additionalProperties: false },
 );

@@ -16,9 +16,11 @@ export const API_ERROR_MESSAGE_KEYS = {
   TOO_MANY_REQUESTS: "common.toast.tooManyRequests",
   USER_NOT_FOUND: "adminUserView.error.userNotFound",
   MFA_REQUIRED: AUTH_ERROR_KEYS.MFA_REQUIRED,
+  USER_LIMIT_EXCEEDED: AUTH_ERROR_KEYS.USER_LIMIT_EXCEEDED,
 } as const;
 
 const TENANT_INACTIVE_PATH = "/tenant-inactive";
+const SIGN_IN_RESTRICTED_PATH = "/sign-in-restricted";
 const MFA_ENDPOINT_PATH = "/mfa/";
 
 export const hasApiErrorMessage = (error: ApiError, status: number, messageKey: string) =>
@@ -37,11 +39,15 @@ export const translateRateLimitMessage = (error: ApiError) => {
   };
 };
 
-export const redirectToTenantInactivePage = () => {
-  if (typeof window === "undefined" || window.location.pathname === TENANT_INACTIVE_PATH) return;
+const redirectToErrorPage = (path: string) => {
+  if (typeof window === "undefined" || window.location.pathname === path) return;
 
-  window.location.href = TENANT_INACTIVE_PATH;
+  window.location.href = path;
 };
+
+export const redirectToTenantInactivePage = () => redirectToErrorPage(TENANT_INACTIVE_PATH);
+
+export const redirectToSignInRestrictedPage = () => redirectToErrorPage(SIGN_IN_RESTRICTED_PATH);
 
 export const showMissingPermissionToast = () =>
   toast({

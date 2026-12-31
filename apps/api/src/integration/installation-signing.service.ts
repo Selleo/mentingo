@@ -16,6 +16,7 @@ import { InstallationSettingsRepository } from "src/storage/db/installation-sett
 
 import { toPluginOrigin } from "./utils/integration-plugin-origin.utils";
 
+import type { SignedTenantRequest, TenantRequestToSign } from "./integration.types";
 import type { VoiceSessionAuth } from "@mentingo/luma-sdk";
 
 // Keep the encryption context stable independently of how the key is stored.
@@ -129,6 +130,31 @@ export class InstallationSigningService {
       session,
     ]);
     return { voiceTimestamp: timestamp, voiceProof: proof };
+  }
+
+  /**
+   * Proves to the registered Mission Control that this installation sent exactly this request for the
+   * tenant. Returns undefined when no Mission Control is registered.
+   */
+  async signTenantRequest(
+    tenantId: string,
+    { purpose, method, path, body }: TenantRequestToSign,
+  ): Promise<SignedTenantRequest | undefined> {
+    const installation = await this.installation();
+    if (!installation) return;
+
+    const bodyDigest = createHash("sha256").update(body).digest("hex");
+    const { proof, timestamp } = await this.proof(installation, purpose, [
+      tenantId,
+      method,
+      path,
+      bodyDigest,
+    ]);
+
+    return {
+      url: new URL(path, installation.origin),
+      headers: { "X-Installation-Proof": proof, "X-Installation-Timestamp": String(timestamp) },
+    };
   }
 
   async signVoiceAdminRequest(

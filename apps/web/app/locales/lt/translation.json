@@ -2777,7 +2777,8 @@
         "managed_group_results": "valdomų grupių rezultatus",
         "phishing": "sukčiavimo simuliacijas",
         "todo_task": "užduotis",
-        "forum": "forumą"
+        "forum": "forumą",
+        "subscription": "prenumeratą"
       },
       "descriptions": {
         "phishing_manage": "Gali kurti ir valdyti sukčiavimo el. paštu simuliacijas.",
@@ -2884,7 +2885,8 @@
         "forum_post_create": "Gali atsakyti forumo temose.",
         "forum_post_delete": "Gali trinti bet kuriuos forumo įrašus.",
         "forum_post_react": "Gali reaguoti į forumo įrašus.",
-        "directory_sync_manage": "Konfigūruoti Google Workspace katalogo sinchronizavimą."
+        "directory_sync_manage": "Konfigūruoti Google Workspace katalogo sinchronizavimą.",
+        "subscription_manage": "Pirkti ir valdyti organizacijos „Mentingo“ prenumeratą."
       }
     },
     "dropdown": {
@@ -5529,7 +5531,8 @@
       "loginMethods": "Prisijungimo būdai",
       "platformCustomization": "Platformos pritaikymas",
       "features": "Funkcijos",
-      "integrations": "Integracijos"
+      "integrations": "Integracijos",
+      "billing": "Atsiskaitymas"
     },
     "breadcrumbs": {
       "settings": "Nustatymai"
@@ -7246,7 +7249,8 @@
       "mfaAlreadyEnabled": "Dviejų veiksnių autentifikavimas jau įjungtas.",
       "mfaCodeAlreadyUsed": "Šis kodas jau panaudotas. Palaukite naujo kodo autentifikavimo programėlėje ir bandykite dar kartą.",
       "invalidMfaCode": "Įveskite galiojantį šešių skaitmenų autentifikavimo kodą.",
-      "invalidSettingsUpdate": "Šių saugumo nustatymų čia keisti negalima."
+      "invalidSettingsUpdate": "Šių saugumo nustatymų čia keisti negalima.",
+      "userLimitExceeded": "Jūsų organizacija turi daugiau naudotojų, nei leidžia jos planas, todėl šiuo metu prisijungti gali tik administratoriai. Jūsų paskyra ir pažanga yra saugios. Susisiekite su administratoriumi."
     }
   },
   "sessionRevocation": {
@@ -7282,6 +7286,10 @@
   "tenantInactive": {
     "title": "Organizacija išjungta",
     "description": "Ši darbo sritis šiuo metu neaktyvi. Jei manote, kad tai klaida, susisiekite su administratoriumi, kad atkurtumėte prieigą."
+  },
+  "signInRestricted": {
+    "title": "Šiuo metu prisijungti gali tik administratoriai",
+    "action": "Prisijungti kaip administratoriui"
   },
   "integrationApiKey": {
     "title": "Integravimo API raktai",
@@ -11526,6 +11534,239 @@
       "dialogTitle": "Jūsų ženkleliai",
       "dialogDescription": "Gauta: {{earned}} iš {{total}}. Ženkleliai suteikiami automatiškai, kai įvykdote sąlygą.",
       "toEarn": "dar negautas"
+    }
+  },
+  "tenantSubscription": {
+    "unavailable": {
+      "title": "Atsiskaitymas nepasiekiamas"
+    },
+    "supportMode": {
+      "title": "Peržiūrite pagalbos režimu"
+    },
+    "approval": {
+      "title": "Tikriname jūsų įmonę",
+      "description": "Prieš pirmą mokėjimą patikriname kiekvieną įmonę ir jos mokesčių mokėtojo kodą. Kainą galite matyti jau dabar žemiau. Mokėti čia galėsite, kai patvirtinsime duomenis."
+    },
+    "checkout": {
+      "activating": {
+        "title": "Mokėjimas gautas, aktyvuojama",
+        "description": "Pritaikome jūsų vietas ir papildinius. Paprastai tai trunka trumpiau nei minutę."
+      },
+      "active": {
+        "title": "Prenumerata aktyvi",
+        "description": "Mokėjimas patvirtintas. Vietos ir papildiniai paruošti."
+      },
+      "confirming": {
+        "title": "Tvirtiname mokėjimą",
+        "description": "Paprastai tai trunka trumpiau nei minutę. Jei užtruks ilgiau, nemokėkite dar kartą. Susisiekite su mumis ir patikrinsime."
+      },
+      "cancelled": {
+        "title": "Mokėjimas neužbaigtas",
+        "description": "Išėjote iš mokėjimo puslapio ir niekas nebuvo nuskaičiuota. Žemiau galite užsakyti dar kartą."
+      },
+      "accepted": {
+        "title": "Mokėjimai nustatyti",
+        "description": "Nieko nenuskaičiavome. Pirmasis mokėjimas bus {{date}}."
+      },
+      "changed": {
+        "title": "Pakeitimas pritaikytas",
+        "description": "Mokėjimas patvirtintas, o tai, ką pridėjote, paruošta."
+      },
+      "failed": {
+        "title": "Mokėjimas nebaigtas",
+        "description": "Mokėjimas nepavyko, todėl niekas nepasikeitė. Galite bandyti dar kartą."
+      },
+      "underReview": {
+        "title": "Tikriname jūsų mokėjimą",
+        "description": "Mokėjimas gautas jau pasibaigus laikotarpiui, už kurį mokėta, todėl pakeitimas neatliktas. Grąžinsime arba įskaitysime šią sumą. Nemokėkite dar kartą."
+      },
+      "settled": {
+        "title": "Mokėjimas grąžintas arba įskaitytas",
+        "description": "Pakeitimas neatliktas. Galite jį užsakyti dar kartą."
+      }
+    },
+    "pastDue": {
+      "title": "Paskutinis mokėjimas nepavyko",
+      "description": "Nepavyko nuskaičiuoti pratęsimo mokėjimo. Sumokėkite iki {{date}}, kad išlaikytumėte prieigą.",
+      "descriptionWithoutDate": "Nepavyko nuskaičiuoti pratęsimo mokėjimo. Sumokėkite, kad išlaikytumėte prieigą.",
+      "pay": "Mokėti dabar"
+    },
+    "statuses": {
+      "active": "Aktyvi",
+      "cancelling": "Baigsis pasibaigus apmokėtam laikotarpiui",
+      "past_due": "Mokėjimas nepavyko",
+      "ended": "Pasibaigusi"
+    },
+    "intervals": {
+      "monthly": "Mokama kas mėnesį",
+      "yearly": "Mokama kas metus"
+    },
+    "plugins": {
+      "competencies": "Kompetencijos",
+      "phishing": "Sukčiavimo (phishing) simuliacijos",
+      "content-marketplace": "Turinio prekyvietė"
+    },
+    "company": {
+      "title": "Įmonės duomenys",
+      "description": "Naudojami sutarčiai ir sąskaitoms. Patikriname juos prieš pirmą mokėjimą.",
+      "approvedDescription": "Šie duomenys patvirtinti. Pakeitus įmonės pavadinimą, šalį ar mokesčių mokėtojo kodą, prieš kitą pirkimą reikės naujos patikros.",
+      "companyName": "Įmonės pavadinimas",
+      "taxId": "PVM mokėtojo kodas",
+      "country": "Šalis",
+      "countryPlaceholder": "Pasirinkite šalį",
+      "countryHelp": "Įmonė registruota ne ES? Susisiekite su mumis.",
+      "address": "Įmonės adresas",
+      "billingEmail": "Atsiskaitymo el. paštas",
+      "billingEmailHelp": "Čia siunčiame pranešimus apie mokėjimus ir prieigos atkūrimo nuorodas.",
+      "language": "Atsiskaitymo kalba",
+      "saved": "Įmonės duomenys išsaugoti.",
+      "validation": {
+        "required": "Užpildykite šį lauką.",
+        "tooLong": "Tekstas per ilgas.",
+        "email": "Įveskite galiojantį el. pašto adresą."
+      }
+    },
+    "plan": {
+      "title": "Pasirinkite planą",
+      "description": "Kaina priklauso nuo vietų skaičiaus. Tikslią sumą pamatysite prieš užsakydami.",
+      "seats": "Vietos",
+      "seatsHelp": "Aktyvūs naudotojai: {{users}}. Reikia bent tiek vietų.",
+      "interval": "Mokėjimas",
+      "plugins": "Papildiniai",
+      "showPrice": "Rodyti kainą",
+      "pluginOn": "Įjungta",
+      "pluginNotSetUp": "Susisiekite su mumis, kad tai nustatytume.",
+      "pluginEndsOn": "Bus išjungta {{date}}, jei nepridėsite.",
+      "pluginEndsWithPurchase": "Bus išjungta sumokėjus, jei nepridėsite."
+    },
+    "summary": {
+      "title": "Jūsų užsakymas",
+      "noPrice": "Nepavyko parodyti kainos",
+      "changePlan": "Keisti",
+      "platform": "„Mentingo“, vietos: {{seats}}",
+      "net": "Be PVM",
+      "vat": "PVM ({{rate}})",
+      "gross": "Mokėti dabar",
+      "cancellation": "Atšaukti galite bet kada šiuose nustatymuose. Prieiga lieka iki apmokėto laikotarpio pabaigos.",
+      "noRefunds": "Mokėjimai negrąžinami, išskyrus atvejus, kai to reikalauja įstatymai.",
+      "orderAndPay": "Užsakyti ir sumokėti",
+      "renewal": {
+        "monthly": "Automatiškai pratęsiama kas mėnesį už {{amount}}, kitą kartą {{date}}.",
+        "yearly": "Automatiškai pratęsiama kas metus už {{amount}}, kitą kartą {{date}}."
+      }
+    },
+    "confirmation": {
+      "accept": "Sutinku su:",
+      "soleTrader": "Vykdau individualią veiklą.",
+      "earlyStart": "Prašau „Mentingo“ iš karto pradėti teikti paslaugą. Žinau, kad jei turiu teisę atsisakyti sutarties ir ja pasinaudosiu, sumokėsiu už paslaugos teikimo laiką.",
+      "professionalPurchase": "Šis pirkinys susijęs su mano profesine veikla (neprivaloma).",
+      "documents": {
+        "terms": "Paslaugų teikimo sąlygos",
+        "data_processing": "Duomenų tvarkymo sutartis"
+      }
+    },
+    "details": {
+      "title": "Jūsų prenumerata",
+      "description": "Bet kada pakeiskite planą ar kortelę arba atšaukite.",
+      "noPlugins": "Nėra",
+      "renewsOn": "Pratęsiama",
+      "endsOn": "Prieiga baigiasi",
+      "renewalPrice": "Pratęsimo suma",
+      "resumed": "Prenumerata vėl bus pratęsiama.",
+      "cancel": "Atšaukti prenumeratą",
+      "changeCard": "Keisti kortelę",
+      "changePlan": "Keisti planą",
+      "resume": "Palikti prenumeratą",
+      "firstPaymentOn": "Pirmasis mokėjimas",
+      "firstPaymentAmount": "Pirmojo mokėjimo suma",
+      "free": "Nemokamai",
+      "freeEnding": "Netrukus baigsis"
+    },
+    "errors": {
+      "unavailable": "Šiuo metu nepavyksta pasiekti atsiskaitymo. Netrukus bandykite dar kartą.",
+      "supportModeBlocked": "Pagalbos režimu galite tik peržiūrėti atsiskaitymą. Keisti ir pirkti turi įmonės administratorius.",
+      "purchasesUnavailable": "Šiuo metu čia nieko negalima įsigyti. Susisiekite su mumis.",
+      "invalidDetails": "Patikrinkite duomenis ir bandykite dar kartą.",
+      "accountRequired": "Prieš užsakydami išsaugokite įmonės duomenis.",
+      "accountLocked": "Šalies negalima keisti, kol galioja prenumerata arba vyksta mokėjimas.",
+      "accountLockedByPayment": "Įmonės pavadinimo ir mokesčių mokėtojo kodo negalima keisti, kol vyksta mokėjimas.",
+      "alreadySubscribed": "Jūsų organizacija jau turi prenumeratą.",
+      "approvalRequired": "Prieš mokėjimą turime patvirtinti jūsų įmonę.",
+      "checkoutBeingPrepared": "Ruošiamas kitas pirkimas. Netrukus bandykite dar kartą.",
+      "countryNotSupported": "Įmonės už ES ribų dar negali mokėti internetu. Susisiekite su mumis.",
+      "invalidPolishTaxId": "Įveskite galiojantį Lenkijos mokesčių mokėtojo kodą (NIP).",
+      "legalDocumentsChanged": "Dokumentai pasikeitė. Perskaitykite ir priimkite dabartines versijas.",
+      "paymentBeingConfirmed": "Mokėjimas jau tvirtinamas. Nemokėkite dar kartą.",
+      "phishingNotSetUp": "Prieš perkant sukčiavimo simuliacijas reikia sukonfigūruoti. Susisiekite su mumis.",
+      "priceChanged": "Kaina pasikeitė. Patikrinkite naują suvestinę.",
+      "seatsBelowUsers": "Pasirinkite bent tiek vietų, kiek turite aktyvių naudotojų, arba pirmiau dalį jų archyvuokite.",
+      "seatsNeedQuote": "Tokiam vietų skaičiui reikia individualaus pasiūlymo. Susisiekite su mumis.",
+      "usersUnknown": "Nepavyko patikrinti aktyvių naudotojų skaičiaus. Netrukus bandykite dar kartą.",
+      "changesUnavailable": "Šios prenumeratos čia pakeisti negalima. Norėdami ją pakeisti, susisiekite su mumis.",
+      "noSubscription": "Jūsų organizacija neturi aktyvios prenumeratos.",
+      "nothingOverdue": "Pradelstų mokėjimų nėra.",
+      "nothingToChange": "Tai jau yra jūsų planas. Norėdami jį pakeisti, pasirinkite ką nors kita.",
+      "payOverdueFirst": "Prieš keisdami planą apmokėkite pradelstą pratęsimą.",
+      "renewalInProgress": "Prenumerata šiuo metu pratęsiama. Bandykite dar kartą vėliau.",
+      "resumeFirst": "Prieš keisdami planą atsiimkite atšaukimą.",
+      "invitationChanged": "Šis pasiūlymas pasikeitė arba nebegalioja. Patikrinkite dabartinį.",
+      "cancellationChanged": "Nuo tada, kai atidarėte šį puslapį, atšaukimo pasekmės pasikeitė. Patikrinkite jas ir patvirtinkite dar kartą.",
+      "invoicedPeriodRunning": "Jūsų organizacija jau apmokėjo dabartinį laikotarpį pagal sąskaitą. Pirkti internetu galėsite jam pasibaigus.",
+      "orderNotFound": "Šio užsakymo rasti nepavyko."
+    },
+    "change": {
+      "title": "Keisti planą",
+      "description": "Už papildomas vietas mokate dabar. Nauji papildiniai gali pradėti veikti iš karto arba su kitu mokėjimu. Mažiau vietų, pašalinti papildiniai ir kitas mokėjimo dažnis galioja nuo kito atnaujinimo.",
+      "summaryTitle": "Jūsų pakeitimas",
+      "summaryDescription": "Patikrinkite, kiek mokate dabar ir kokiomis sąlygomis prenumerata bus pratęsta.",
+      "notPossible": "Šis pakeitimas negalimas",
+      "now": "Dabar",
+      "nothingNow": "Dabar niekas nesikeičia ir nieko mokėti nereikia.",
+      "proration": "Mokate tik už laiką, likusį iki {{date}}.",
+      "freeUntilRenewal": "Iki {{date}} tai nemokama.",
+      "fromRenewal": "Nuo {{date}}",
+      "withVat": "{{amount}} su PVM",
+      "confirm": "Patvirtinti pakeitimą",
+      "saved": "Pakeitimas išsaugotas.",
+      "descriptionBeforeFirstPayment": "Pakeitimai įsigalios su pirmuoju mokėjimu. Iš karto gali pradėti veikti tik nauji papildiniai, jei sumokėsite už laiką iki tol."
+    },
+    "cancellation": {
+      "title": "Atšaukti prenumeratą",
+      "keep": "Palikti prenumeratą",
+      "confirm": "Atšaukti prenumeratą",
+      "accessUntil": "Prenumerata nebus pratęsta. Visi išlaikys prieigą iki {{date}}.",
+      "resumable": "Iki tol galite atsiimti atšaukimą.",
+      "overdue": "Pratęsimas neapmokėtas, todėl prenumerata ir visų naudotojų prieiga baigsis iš karto. Neapmokėtas pratęsimas bus panaikintas ir mokestis už jį nebus nuskaičiuotas.",
+      "dataKept": "Pasibaigus prieigai, ją atkurs naujas pirkimas, nebent jūsų organizacijos duomenys jau būtų ištrinti.",
+      "saved": "Prenumerata atšaukta."
+    },
+    "scheduledChange": {
+      "title": "Pakeitimas nuo {{date}}",
+      "description": "Vietos: {{seats}}. Papildiniai: {{plugins}}. {{interval}}.",
+      "withdraw": "Atsisakyti šio pakeitimo"
+    },
+    "invitation": {
+      "title": "Jūsų pasiūlymas",
+      "firstPayment": "Pirmasis mokėjimas {{date}}",
+      "accept": "Priimti ir pridėti kortelę",
+      "description": "Dabar nieko nenuskaičiuosime. Pirmasis mokėjimas bus {{date}}, kai baigsis dabartinis laikotarpis. Iki tol vietos ir papildiniai nesikeis."
+    },
+    "beforeFirstPayment": {
+      "title": "Jūsų planas dar neprasidėjo",
+      "description": "Dabartinės vietos ir papildiniai lieka iki {{date}}. Tada prasidės šis planas ir jo mokėjimai.",
+      "pluginsEnding": "Šie papildiniai dabar įjungti, bet jų nėra šiame plane: {{plugins}}. Jie bus išjungti {{date}}, jei jų nepridėsite.",
+      "pluginsEndingTitle": "Kai kurie papildiniai bus išjungti"
+    },
+    "pluginStart": {
+      "title": "Kada įjungti naujus papildinius?",
+      "now": "Iš karto",
+      "now_description": "Dabar mokate už laiką iki {{date}}.",
+      "next_payment": "Su kitu mokėjimu, {{date}}",
+      "next_payment_description": "Dabar už juos nieko nemokate."
+    },
+    "invoicedPeriod": {
+      "title": "Jau apmokėta pagal sąskaitą",
+      "description": "Jūsų organizacija jau apmokėjo dabartinį laikotarpį. Pirkti internetu galėsite nuo {{date}}."
     }
   },
   "pageDescriptions": {

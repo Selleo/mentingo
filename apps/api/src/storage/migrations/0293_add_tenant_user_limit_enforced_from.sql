@@ -1,0 +1,1 @@
+ALTER TABLE "tenants" ADD COLUMN "user_limit_enforced_from" timestamp(3) with time zone;

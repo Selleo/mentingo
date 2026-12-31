@@ -68,6 +68,7 @@ export * from "./constants/sessionRevocation";
 export * from "./constants/socket";
 export * from "./constants/supportMode";
 export * from "./constants/tenant";
+export * from "./constants/tenantSubscription";
 export * from "./constants/tenantUsage";
 export * from "./constants/theme";
 export * from "./constants/tus";

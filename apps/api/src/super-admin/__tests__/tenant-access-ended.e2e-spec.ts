@@ -212,6 +212,32 @@ describe("Tenant access ended (e2e)", () => {
     });
   });
 
+  describe("userLimitEnforcedFrom on integration tenants", () => {
+    it("stores the moment, reports it and clears it", async () => {
+      const { apiKey } = await issueKey(true);
+      const tenant = await createTenantFactory(dbAdmin).create();
+      const userLimitEnforcedFrom = "2027-03-01T23:00:00.000Z";
+      const update = (value: string | null) =>
+        request(app.getHttpServer())
+          .patch(`/api/integration/tenants/${tenant.id}`)
+          .set("X-API-Key", apiKey)
+          .send({ userLimitEnforcedFrom: value })
+          .expect(200);
+
+      const updated = await update(userLimitEnforcedFrom);
+      const listed = await request(app.getHttpServer())
+        .get("/api/integration/tenants")
+        .set("X-API-Key", apiKey)
+        .expect(200);
+
+      expect(updated.body.data.userLimitEnforcedFrom).toBe(userLimitEnforcedFrom);
+      expect(listed.body.data).toContainEqual(
+        expect.objectContaining({ id: tenant.id, userLimitEnforcedFrom }),
+      );
+      expect((await update(null)).body.data.userLimitEnforcedFrom).toBeNull();
+    });
+  });
+
   describe("GET /api/tenant-access/ended-page", () => {
     it.each(ACCESS_ENDED_PAGE_SCENARIOS)(
       "$behaviour",

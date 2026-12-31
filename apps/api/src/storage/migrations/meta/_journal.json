@@ -2052,6 +2052,13 @@
       "when": 1798629386564,
       "tag": "0292_add_assessment_question_lineage",
       "breakpoints": true
+    },
+    {
+      "idx": 293,
+      "version": "7",
+      "when": 1798638845802,
+      "tag": "0293_add_tenant_user_limit_enforced_from",
+      "breakpoints": true
     }
   ]
 }

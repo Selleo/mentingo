@@ -288,6 +288,7 @@ export interface CurrentUserResponse {
       | "statistics.read"
       | "billing.checkout"
       | "billing.manage"
+      | "subscription.manage"
       | "integration_key.manage"
       | "integration_api.use"
       | "directory_sync.manage"
@@ -37288,6 +37289,7 @@ export interface DiscoverPluginConnectionResponse {
        * @max 100
        */
       maxUsersOverflowPercentage: number;
+      userLimitEnforcedFrom: string | null;
     }[];
     canConfigurePlugins: boolean;
     canPairStandalone: boolean;
@@ -37411,6 +37413,7 @@ export interface GetTenantsResponse {
      * @max 100
      */
     maxUsersOverflowPercentage: number;
+    userLimitEnforcedFrom: string | null;
   }[];
 }
 
@@ -37453,6 +37456,7 @@ export interface CreateTenantResponse {
      * @max 100
      */
     maxUsersOverflowPercentage: number;
+    userLimitEnforcedFrom: string | null;
     createdAt: string;
     updatedAt: string;
   };
@@ -37472,6 +37476,7 @@ export interface UpdateTenantBody {
    * @max 100
    */
   maxUsersOverflowPercentage?: number;
+  userLimitEnforcedFrom?: string | null;
 }
 
 export interface UpdateTenantResponse {
@@ -37490,6 +37495,7 @@ export interface UpdateTenantResponse {
      * @max 100
      */
     maxUsersOverflowPercentage: number;
+    userLimitEnforcedFrom: string | null;
     createdAt: string;
     updatedAt: string;
   };
@@ -37753,6 +37759,7 @@ export interface DeactivateTenantResponse {
      * @max 100
      */
     maxUsersOverflowPercentage: number;
+    userLimitEnforcedFrom: string | null;
     createdAt: string;
     updatedAt: string;
   };
@@ -38084,6 +38091,7 @@ export interface FindAllTenantsResponse {
      * @max 100
      */
     maxUsersOverflowPercentage: number;
+    userLimitEnforcedFrom: string | null;
     createdAt: string;
     updatedAt: string;
   } & {
@@ -38178,6 +38186,7 @@ export interface FindTenantByIdResponse {
      * @max 100
      */
     maxUsersOverflowPercentage: number;
+    userLimitEnforcedFrom: string | null;
     createdAt: string;
     updatedAt: string;
   } & {
@@ -38200,6 +38209,7 @@ export interface UpdateTenantByIdBody {
    * @max 100
    */
   maxUsersOverflowPercentage?: number;
+  userLimitEnforcedFrom?: string | null;
 }
 
 export interface UpdateTenantByIdResponse {
@@ -38218,6 +38228,7 @@ export interface UpdateTenantByIdResponse {
      * @max 100
      */
     maxUsersOverflowPercentage: number;
+    userLimitEnforcedFrom: string | null;
     createdAt: string;
     updatedAt: string;
   };
@@ -42044,6 +42055,574 @@ export interface UpdateGoogleCalendarOutboundSyncResponse {
 }
 
 export type DisconnectGoogleCalendarResponse = null;
+
+export interface GetTenantSubscriptionResponse {
+  data: {
+    account: {
+      companyName: string;
+      countryCode: string;
+      address: string;
+      taxId: string;
+      billingEmail: string;
+      language: string;
+      isApproved: boolean;
+    } | null;
+    suggestedAccount: {
+      companyName?: string;
+      countryCode?: string;
+      address?: string;
+      taxId?: string;
+      billingEmail?: string;
+      language?: string;
+    } | null;
+    subscription: {
+      status: "active" | "cancelling" | "past_due" | "ended";
+      interval: "monthly" | "yearly";
+      seats: number;
+      pluginIds: ("competencies" | "phishing" | "content-marketplace")[];
+      currentPeriodEndsAt: string;
+      renewalPrice: {
+        currency: "EUR" | "PLN";
+        /** @min 0 */
+        grossMinor: number;
+      } | null;
+      accessEndsAt: string | null;
+      scheduledChange: {
+        interval: "monthly" | "yearly";
+        seats: number;
+        pluginIds: ("competencies" | "phishing" | "content-marketplace")[];
+        effectiveAt: string;
+      } | null;
+      canBeChanged: boolean;
+      firstChargeAt: string | null;
+      isFree: boolean;
+      cancellation: {
+        /** @format uuid */
+        subscriptionId: string;
+        effect: "at_period_end" | "immediate";
+        /** @format date-time */
+        currentPeriodEndsAt: string;
+      } | null;
+    } | null;
+    invitation: {
+      /** @format uuid */
+      id: string;
+      interval: "monthly" | "yearly";
+      seats: number;
+      pluginIds: ("competencies" | "phishing" | "content-marketplace")[];
+      firstChargeAt: string;
+      quote: {
+        currency: "EUR" | "PLN";
+        /** @min 0 */
+        platformMinor: number;
+        plugins: {
+          pluginId: "competencies" | "phishing" | "content-marketplace";
+          /** @min 0 */
+          amountMinor: number;
+        }[];
+        /** @min 0 */
+        totalMinor: number;
+        /** @min 0 */
+        vatBasisPoints: number;
+        /** @min 0 */
+        vatMinor: number;
+        /** @min 0 */
+        grossMinor: number;
+        renewsAt: string;
+      };
+    } | null;
+    invoicedUntil: string | null;
+    isActivating: boolean;
+    hasOpenCheckout: boolean;
+    availablePluginIds: ("competencies" | "phishing" | "content-marketplace")[];
+    enabledPluginIds: ("competencies" | "phishing" | "content-marketplace")[];
+    pluginIdsKeptOnlyByPlan: ("competencies" | "phishing" | "content-marketplace")[];
+    legalDocuments: {
+      kind: "terms" | "data_processing";
+      version: string;
+      language: string;
+      /** @pattern ^https:// */
+      url: string;
+      /** @pattern ^[a-f0-9]{64}$ */
+      sha256: string;
+    }[];
+    /** @min 0 */
+    activeUsersCount: number;
+  } | null;
+}
+
+export interface SaveCompanyDetailsBody {
+  /**
+   * @minLength 2
+   * @maxLength 150
+   */
+  companyName: string;
+  /** @pattern ^[A-Z]{2}$ */
+  countryCode: string;
+  /**
+   * @minLength 5
+   * @maxLength 300
+   */
+  address: string;
+  /**
+   * @minLength 4
+   * @maxLength 30
+   */
+  taxId: string;
+  /**
+   * @format email
+   * @maxLength 160
+   */
+  billingEmail: string;
+  language: "en" | "pl" | "de" | "lt" | "cs" | "es" | "fr";
+}
+
+export interface SaveCompanyDetailsResponse {
+  data: {
+    account: {
+      companyName: string;
+      countryCode: string;
+      address: string;
+      taxId: string;
+      billingEmail: string;
+      language: string;
+      isApproved: boolean;
+    } | null;
+    suggestedAccount: {
+      companyName?: string;
+      countryCode?: string;
+      address?: string;
+      taxId?: string;
+      billingEmail?: string;
+      language?: string;
+    } | null;
+    subscription: {
+      status: "active" | "cancelling" | "past_due" | "ended";
+      interval: "monthly" | "yearly";
+      seats: number;
+      pluginIds: ("competencies" | "phishing" | "content-marketplace")[];
+      currentPeriodEndsAt: string;
+      renewalPrice: {
+        currency: "EUR" | "PLN";
+        /** @min 0 */
+        grossMinor: number;
+      } | null;
+      accessEndsAt: string | null;
+      scheduledChange: {
+        interval: "monthly" | "yearly";
+        seats: number;
+        pluginIds: ("competencies" | "phishing" | "content-marketplace")[];
+        effectiveAt: string;
+      } | null;
+      canBeChanged: boolean;
+      firstChargeAt: string | null;
+      isFree: boolean;
+      cancellation: {
+        /** @format uuid */
+        subscriptionId: string;
+        effect: "at_period_end" | "immediate";
+        /** @format date-time */
+        currentPeriodEndsAt: string;
+      } | null;
+    } | null;
+    invitation: {
+      /** @format uuid */
+      id: string;
+      interval: "monthly" | "yearly";
+      seats: number;
+      pluginIds: ("competencies" | "phishing" | "content-marketplace")[];
+      firstChargeAt: string;
+      quote: {
+        currency: "EUR" | "PLN";
+        /** @min 0 */
+        platformMinor: number;
+        plugins: {
+          pluginId: "competencies" | "phishing" | "content-marketplace";
+          /** @min 0 */
+          amountMinor: number;
+        }[];
+        /** @min 0 */
+        totalMinor: number;
+        /** @min 0 */
+        vatBasisPoints: number;
+        /** @min 0 */
+        vatMinor: number;
+        /** @min 0 */
+        grossMinor: number;
+        renewsAt: string;
+      };
+    } | null;
+    invoicedUntil: string | null;
+    isActivating: boolean;
+    hasOpenCheckout: boolean;
+    availablePluginIds: ("competencies" | "phishing" | "content-marketplace")[];
+    enabledPluginIds: ("competencies" | "phishing" | "content-marketplace")[];
+    pluginIdsKeptOnlyByPlan: ("competencies" | "phishing" | "content-marketplace")[];
+    legalDocuments: {
+      kind: "terms" | "data_processing";
+      version: string;
+      language: string;
+      /** @pattern ^https:// */
+      url: string;
+      /** @pattern ^[a-f0-9]{64}$ */
+      sha256: string;
+    }[];
+    /** @min 0 */
+    activeUsersCount: number;
+  } | null;
+}
+
+export interface GetSubscriptionQuoteBody {
+  interval: "monthly" | "yearly";
+  /** @min 1 */
+  seats: number;
+  /** @uniqueItems true */
+  pluginIds: ("competencies" | "phishing" | "content-marketplace")[];
+}
+
+export interface GetSubscriptionQuoteResponse {
+  data: {
+    currency: "EUR" | "PLN";
+    /** @min 0 */
+    platformMinor: number;
+    plugins: {
+      pluginId: "competencies" | "phishing" | "content-marketplace";
+      /** @min 0 */
+      amountMinor: number;
+    }[];
+    /** @min 0 */
+    totalMinor: number;
+    /** @min 0 */
+    vatBasisPoints: number;
+    /** @min 0 */
+    vatMinor: number;
+    /** @min 0 */
+    grossMinor: number;
+    renewsAt: string;
+  };
+}
+
+export interface StartSubscriptionCheckoutBody {
+  selection: {
+    interval: "monthly" | "yearly";
+    /** @min 1 */
+    seats: number;
+    /** @uniqueItems true */
+    pluginIds: ("competencies" | "phishing" | "content-marketplace")[];
+  };
+  /** @format uuid */
+  invitationId?: string;
+  confirmation: {
+    /** @min 0 */
+    expectedGrossMinor: number;
+    /** @maxItems 10 */
+    acceptedDocuments: string[];
+    soleTrader: {
+      requestsEarlyStart: true;
+      isProfessionalPurchase: boolean;
+    } | null;
+  };
+}
+
+export interface StartSubscriptionCheckoutResponse {
+  data: {
+    /** @format uuid */
+    orderId: string;
+    /** @pattern ^https:// */
+    checkoutUrl: string;
+  };
+}
+
+export interface GetSubscriptionOrderResponse {
+  data: {
+    /** @format uuid */
+    id: string;
+    kind: "purchase" | "change";
+    payment: "pending" | "paid" | "scheduled" | "failed" | "expired";
+    fulfillment: "pending" | "fulfilled" | "under_review" | "settled" | "none";
+    charged: {
+      currency: "EUR" | "PLN";
+      /** @min 0 */
+      grossMinor: number;
+    };
+    firstChargeAt: string | null;
+  };
+}
+
+export interface GetSubscriptionChangeQuoteBody {
+  interval: "monthly" | "yearly";
+  /** @min 1 */
+  seats: number;
+  /** @uniqueItems true */
+  pluginIds: ("competencies" | "phishing" | "content-marketplace")[];
+  pluginsStart?: "now" | "next_payment";
+}
+
+export interface GetSubscriptionChangeQuoteResponse {
+  data: {
+    currency: "EUR" | "PLN";
+    /** @min 0 */
+    vatBasisPoints: number;
+    now: {
+      seats: number | null;
+      pluginIds: ("competencies" | "phishing" | "content-marketplace")[];
+      /** @min 0 */
+      platformMinor: number;
+      plugins: {
+        pluginId: "competencies" | "phishing" | "content-marketplace";
+        /** @min 0 */
+        amountMinor: number;
+      }[];
+      /** @min 0 */
+      totalMinor: number;
+      /** @min 0 */
+      vatMinor: number;
+      /** @min 0 */
+      grossMinor: number;
+    } | null;
+    renewal: {
+      interval: "monthly" | "yearly";
+      seats: number;
+      pluginIds: ("competencies" | "phishing" | "content-marketplace")[];
+      startsAt: string;
+      /** @min 0 */
+      grossMinor: number;
+    };
+  };
+}
+
+export interface ChangeSubscriptionBody {
+  selection: {
+    interval: "monthly" | "yearly";
+    /** @min 1 */
+    seats: number;
+    /** @uniqueItems true */
+    pluginIds: ("competencies" | "phishing" | "content-marketplace")[];
+    pluginsStart?: "now" | "next_payment";
+  };
+  /** @min 0 */
+  expectedNowGrossMinor: number;
+  /** @min 0 */
+  expectedRenewalGrossMinor: number;
+}
+
+export interface ChangeSubscriptionResponse {
+  data: {
+    orderId: string | null;
+    checkoutUrl: string | null;
+  };
+}
+
+export interface CancelSubscriptionBody {
+  cancellation: {
+    /** @format uuid */
+    subscriptionId: string;
+    effect: "at_period_end" | "immediate";
+    /** @format date-time */
+    currentPeriodEndsAt: string;
+  };
+}
+
+export interface CancelSubscriptionResponse {
+  data: {
+    account: {
+      companyName: string;
+      countryCode: string;
+      address: string;
+      taxId: string;
+      billingEmail: string;
+      language: string;
+      isApproved: boolean;
+    } | null;
+    suggestedAccount: {
+      companyName?: string;
+      countryCode?: string;
+      address?: string;
+      taxId?: string;
+      billingEmail?: string;
+      language?: string;
+    } | null;
+    subscription: {
+      status: "active" | "cancelling" | "past_due" | "ended";
+      interval: "monthly" | "yearly";
+      seats: number;
+      pluginIds: ("competencies" | "phishing" | "content-marketplace")[];
+      currentPeriodEndsAt: string;
+      renewalPrice: {
+        currency: "EUR" | "PLN";
+        /** @min 0 */
+        grossMinor: number;
+      } | null;
+      accessEndsAt: string | null;
+      scheduledChange: {
+        interval: "monthly" | "yearly";
+        seats: number;
+        pluginIds: ("competencies" | "phishing" | "content-marketplace")[];
+        effectiveAt: string;
+      } | null;
+      canBeChanged: boolean;
+      firstChargeAt: string | null;
+      isFree: boolean;
+      cancellation: {
+        /** @format uuid */
+        subscriptionId: string;
+        effect: "at_period_end" | "immediate";
+        /** @format date-time */
+        currentPeriodEndsAt: string;
+      } | null;
+    } | null;
+    invitation: {
+      /** @format uuid */
+      id: string;
+      interval: "monthly" | "yearly";
+      seats: number;
+      pluginIds: ("competencies" | "phishing" | "content-marketplace")[];
+      firstChargeAt: string;
+      quote: {
+        currency: "EUR" | "PLN";
+        /** @min 0 */
+        platformMinor: number;
+        plugins: {
+          pluginId: "competencies" | "phishing" | "content-marketplace";
+          /** @min 0 */
+          amountMinor: number;
+        }[];
+        /** @min 0 */
+        totalMinor: number;
+        /** @min 0 */
+        vatBasisPoints: number;
+        /** @min 0 */
+        vatMinor: number;
+        /** @min 0 */
+        grossMinor: number;
+        renewsAt: string;
+      };
+    } | null;
+    invoicedUntil: string | null;
+    isActivating: boolean;
+    hasOpenCheckout: boolean;
+    availablePluginIds: ("competencies" | "phishing" | "content-marketplace")[];
+    enabledPluginIds: ("competencies" | "phishing" | "content-marketplace")[];
+    pluginIdsKeptOnlyByPlan: ("competencies" | "phishing" | "content-marketplace")[];
+    legalDocuments: {
+      kind: "terms" | "data_processing";
+      version: string;
+      language: string;
+      /** @pattern ^https:// */
+      url: string;
+      /** @pattern ^[a-f0-9]{64}$ */
+      sha256: string;
+    }[];
+    /** @min 0 */
+    activeUsersCount: number;
+  } | null;
+}
+
+export interface ResumeSubscriptionResponse {
+  data: {
+    account: {
+      companyName: string;
+      countryCode: string;
+      address: string;
+      taxId: string;
+      billingEmail: string;
+      language: string;
+      isApproved: boolean;
+    } | null;
+    suggestedAccount: {
+      companyName?: string;
+      countryCode?: string;
+      address?: string;
+      taxId?: string;
+      billingEmail?: string;
+      language?: string;
+    } | null;
+    subscription: {
+      status: "active" | "cancelling" | "past_due" | "ended";
+      interval: "monthly" | "yearly";
+      seats: number;
+      pluginIds: ("competencies" | "phishing" | "content-marketplace")[];
+      currentPeriodEndsAt: string;
+      renewalPrice: {
+        currency: "EUR" | "PLN";
+        /** @min 0 */
+        grossMinor: number;
+      } | null;
+      accessEndsAt: string | null;
+      scheduledChange: {
+        interval: "monthly" | "yearly";
+        seats: number;
+        pluginIds: ("competencies" | "phishing" | "content-marketplace")[];
+        effectiveAt: string;
+      } | null;
+      canBeChanged: boolean;
+      firstChargeAt: string | null;
+      isFree: boolean;
+      cancellation: {
+        /** @format uuid */
+        subscriptionId: string;
+        effect: "at_period_end" | "immediate";
+        /** @format date-time */
+        currentPeriodEndsAt: string;
+      } | null;
+    } | null;
+    invitation: {
+      /** @format uuid */
+      id: string;
+      interval: "monthly" | "yearly";
+      seats: number;
+      pluginIds: ("competencies" | "phishing" | "content-marketplace")[];
+      firstChargeAt: string;
+      quote: {
+        currency: "EUR" | "PLN";
+        /** @min 0 */
+        platformMinor: number;
+        plugins: {
+          pluginId: "competencies" | "phishing" | "content-marketplace";
+          /** @min 0 */
+          amountMinor: number;
+        }[];
+        /** @min 0 */
+        totalMinor: number;
+        /** @min 0 */
+        vatBasisPoints: number;
+        /** @min 0 */
+        vatMinor: number;
+        /** @min 0 */
+        grossMinor: number;
+        renewsAt: string;
+      };
+    } | null;
+    invoicedUntil: string | null;
+    isActivating: boolean;
+    hasOpenCheckout: boolean;
+    availablePluginIds: ("competencies" | "phishing" | "content-marketplace")[];
+    enabledPluginIds: ("competencies" | "phishing" | "content-marketplace")[];
+    pluginIdsKeptOnlyByPlan: ("competencies" | "phishing" | "content-marketplace")[];
+    legalDocuments: {
+      kind: "terms" | "data_processing";
+      version: string;
+      language: string;
+      /** @pattern ^https:// */
+      url: string;
+      /** @pattern ^[a-f0-9]{64}$ */
+      sha256: string;
+    }[];
+    /** @min 0 */
+    activeUsersCount: number;
+  } | null;
+}
+
+export interface OpenSubscriptionPaymentPageBody {
+  purpose: "pay_overdue" | "change_payment_method";
+}
+
+export interface OpenSubscriptionPaymentPageResponse {
+  data: {
+    /** @pattern ^https:// */
+    url: string;
+  };
+}
 
 export interface ListResponse {
   data: {
@@ -53762,7 +54341,7 @@ export class API<SecurityDataType extends unknown> extends HttpClient<SecurityDa
       }),
 
     /**
-     * @description Updates the target tenant's name, host, status, access end date, access ended page, or user capacity. Send accessEndsAt, accessEndedPageUrl or maxUsers as null to clear it. accessEndedPageUrl is an http(s) page shown instead of the inactive notice once accessEndsAt has passed. maxUsers caps the tenant's users (archived and deleted users don't count; null means no limit) and maxUsersOverflowPercentage allows that many percent more, e.g. 200 with 10 allows 220. Only integration API keys owned by a managing tenant with tenant management permission can use this endpoint.
+     * @description Updates the target tenant's name, host, status, access end date, access ended page, or user capacity. Send accessEndsAt, accessEndedPageUrl, maxUsers or userLimitEnforcedFrom as null to clear it. From userLimitEnforcedFrom on, only the tenant's admins can sign in for as long as it has more users than its capacity allows; everyone else gets back in as soon as the numbers fit. accessEndedPageUrl is an http(s) page shown instead of the inactive notice once accessEndsAt has passed. maxUsers caps the tenant's users (archived and deleted users don't count; null means no limit) and maxUsersOverflowPercentage allows that many percent more, e.g. 200 with 10 allows 220. Only integration API keys owned by a managing tenant with tenant management permission can use this endpoint.
      *
      * @tags Integration
      * @name IntegrationControllerUpdateTenant
@@ -56157,6 +56736,204 @@ export class API<SecurityDataType extends unknown> extends HttpClient<SecurityDa
       this.request<void, any>({
         path: `/api/auth/google-calendar/callback`,
         method: "GET",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Tenant Subscription
+     * @name TenantSubscriptionControllerGetTenantSubscription
+     * @summary Get the tenant's Mentingo subscription, or null when it is not managed online
+     * @request GET:/api/tenant-subscription
+     */
+    tenantSubscriptionControllerGetTenantSubscription: (params: RequestParams = {}) =>
+      this.request<GetTenantSubscriptionResponse, void>({
+        path: `/api/tenant-subscription`,
+        method: "GET",
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Tenant Subscription
+     * @name TenantSubscriptionControllerSaveCompanyDetails
+     * @summary Save the company details that Mentingo checks before the first payment
+     * @request PUT:/api/tenant-subscription/company-details
+     */
+    tenantSubscriptionControllerSaveCompanyDetails: (
+      data: SaveCompanyDetailsBody,
+      params: RequestParams = {},
+    ) =>
+      this.request<SaveCompanyDetailsResponse, void>({
+        path: `/api/tenant-subscription/company-details`,
+        method: "PUT",
+        body: data,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Tenant Subscription
+     * @name TenantSubscriptionControllerGetSubscriptionQuote
+     * @summary Get the price of the selected seats and plugins
+     * @request POST:/api/tenant-subscription/quote
+     */
+    tenantSubscriptionControllerGetSubscriptionQuote: (
+      data: GetSubscriptionQuoteBody,
+      params: RequestParams = {},
+    ) =>
+      this.request<GetSubscriptionQuoteResponse, void>({
+        path: `/api/tenant-subscription/quote`,
+        method: "POST",
+        body: data,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Tenant Subscription
+     * @name TenantSubscriptionControllerStartSubscriptionCheckout
+     * @summary Open the payment page for the confirmed order
+     * @request POST:/api/tenant-subscription/checkout
+     */
+    tenantSubscriptionControllerStartSubscriptionCheckout: (
+      data: StartSubscriptionCheckoutBody,
+      params: RequestParams = {},
+    ) =>
+      this.request<StartSubscriptionCheckoutResponse, void>({
+        path: `/api/tenant-subscription/checkout`,
+        method: "POST",
+        body: data,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Tenant Subscription
+     * @name TenantSubscriptionControllerGetSubscriptionOrder
+     * @summary Get whether an order was paid and applied
+     * @request GET:/api/tenant-subscription/orders/{orderId}
+     */
+    tenantSubscriptionControllerGetSubscriptionOrder: (
+      orderId: string,
+      params: RequestParams = {},
+    ) =>
+      this.request<GetSubscriptionOrderResponse, void>({
+        path: `/api/tenant-subscription/orders/${orderId}`,
+        method: "GET",
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Tenant Subscription
+     * @name TenantSubscriptionControllerGetSubscriptionChangeQuote
+     * @summary Get what a change costs now and from the next renewal
+     * @request POST:/api/tenant-subscription/change-quote
+     */
+    tenantSubscriptionControllerGetSubscriptionChangeQuote: (
+      data: GetSubscriptionChangeQuoteBody,
+      params: RequestParams = {},
+    ) =>
+      this.request<GetSubscriptionChangeQuoteResponse, void>({
+        path: `/api/tenant-subscription/change-quote`,
+        method: "POST",
+        body: data,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Tenant Subscription
+     * @name TenantSubscriptionControllerChangeSubscription
+     * @summary Change seats, plugins or the payment interval
+     * @request POST:/api/tenant-subscription/change
+     */
+    tenantSubscriptionControllerChangeSubscription: (
+      data: ChangeSubscriptionBody,
+      params: RequestParams = {},
+    ) =>
+      this.request<ChangeSubscriptionResponse, void>({
+        path: `/api/tenant-subscription/change`,
+        method: "POST",
+        body: data,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Tenant Subscription
+     * @name TenantSubscriptionControllerCancelSubscription
+     * @summary Cancel the subscription on the terms the administrator confirmed
+     * @request POST:/api/tenant-subscription/cancel
+     */
+    tenantSubscriptionControllerCancelSubscription: (
+      data: CancelSubscriptionBody,
+      params: RequestParams = {},
+    ) =>
+      this.request<CancelSubscriptionResponse, void>({
+        path: `/api/tenant-subscription/cancel`,
+        method: "POST",
+        body: data,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Tenant Subscription
+     * @name TenantSubscriptionControllerResumeSubscription
+     * @summary Take a cancellation back before the paid period ends
+     * @request POST:/api/tenant-subscription/resume
+     */
+    tenantSubscriptionControllerResumeSubscription: (params: RequestParams = {}) =>
+      this.request<ResumeSubscriptionResponse, void>({
+        path: `/api/tenant-subscription/resume`,
+        method: "POST",
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Tenant Subscription
+     * @name TenantSubscriptionControllerOpenSubscriptionPaymentPage
+     * @summary Get the page to pay an overdue amount or change the payment method
+     * @request POST:/api/tenant-subscription/payment-page
+     */
+    tenantSubscriptionControllerOpenSubscriptionPaymentPage: (
+      data: OpenSubscriptionPaymentPageBody,
+      params: RequestParams = {},
+    ) =>
+      this.request<OpenSubscriptionPaymentPageResponse, void>({
+        path: `/api/tenant-subscription/payment-page`,
+        method: "POST",
+        body: data,
+        type: ContentType.Json,
+        format: "json",
         ...params,
       }),
 

@@ -23695,7 +23695,7 @@
       "patch": {
         "operationId": "IntegrationController_updateTenant",
         "summary": "Update tenant via integration API",
-        "description": "Updates the target tenant's name, host, status, access end date, access ended page, or user capacity. Send accessEndsAt, accessEndedPageUrl or maxUsers as null to clear it. accessEndedPageUrl is an http(s) page shown instead of the inactive notice once accessEndsAt has passed. maxUsers caps the tenant's users (archived and deleted users don't count; null means no limit) and maxUsersOverflowPercentage allows that many percent more, e.g. 200 with 10 allows 220.\n\nOnly integration API keys owned by a managing tenant with tenant management permission can use this endpoint.",
+        "description": "Updates the target tenant's name, host, status, access end date, access ended page, or user capacity. Send accessEndsAt, accessEndedPageUrl, maxUsers or userLimitEnforcedFrom as null to clear it. From userLimitEnforcedFrom on, only the tenant's admins can sign in for as long as it has more users than its capacity allows; everyone else gets back in as soon as the numbers fit. accessEndedPageUrl is an http(s) page shown instead of the inactive notice once accessEndsAt has passed. maxUsers caps the tenant's users (archived and deleted users don't count; null means no limit) and maxUsersOverflowPercentage allows that many percent more, e.g. 200 with 10 allows 220.\n\nOnly integration API keys owned by a managing tenant with tenant management permission can use this endpoint.",
         "parameters": [
           {
             "name": "X-API-Key",
@@ -29538,6 +29538,356 @@
         }
       }
     },
+    "/api/tenant-subscription": {
+      "get": {
+        "operationId": "TenantSubscriptionController_getTenantSubscription",
+        "summary": "Get the tenant's Mentingo subscription, or null when it is not managed online",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetTenantSubscriptionResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required."
+          },
+          "403": {
+            "description": "Subscription management permission required."
+          }
+        },
+        "tags": [
+          "Tenant Subscription"
+        ]
+      }
+    },
+    "/api/tenant-subscription/company-details": {
+      "put": {
+        "operationId": "TenantSubscriptionController_saveCompanyDetails",
+        "summary": "Save the company details that Mentingo checks before the first payment",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveCompanyDetailsBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SaveCompanyDetailsResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required."
+          },
+          "403": {
+            "description": "Subscription management permission required."
+          }
+        },
+        "tags": [
+          "Tenant Subscription"
+        ]
+      }
+    },
+    "/api/tenant-subscription/quote": {
+      "post": {
+        "operationId": "TenantSubscriptionController_getSubscriptionQuote",
+        "summary": "Get the price of the selected seats and plugins",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GetSubscriptionQuoteBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetSubscriptionQuoteResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required."
+          },
+          "403": {
+            "description": "Subscription management permission required."
+          }
+        },
+        "tags": [
+          "Tenant Subscription"
+        ]
+      }
+    },
+    "/api/tenant-subscription/checkout": {
+      "post": {
+        "operationId": "TenantSubscriptionController_startSubscriptionCheckout",
+        "summary": "Open the payment page for the confirmed order",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StartSubscriptionCheckoutBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StartSubscriptionCheckoutResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required."
+          },
+          "403": {
+            "description": "Subscription management permission required."
+          }
+        },
+        "tags": [
+          "Tenant Subscription"
+        ]
+      }
+    },
+    "/api/tenant-subscription/orders/{orderId}": {
+      "get": {
+        "operationId": "TenantSubscriptionController_getSubscriptionOrder",
+        "summary": "Get whether an order was paid and applied",
+        "parameters": [
+          {
+            "name": "orderId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetSubscriptionOrderResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required."
+          },
+          "403": {
+            "description": "Subscription management permission required."
+          }
+        },
+        "tags": [
+          "Tenant Subscription"
+        ]
+      }
+    },
+    "/api/tenant-subscription/change-quote": {
+      "post": {
+        "operationId": "TenantSubscriptionController_getSubscriptionChangeQuote",
+        "summary": "Get what a change costs now and from the next renewal",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GetSubscriptionChangeQuoteBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetSubscriptionChangeQuoteResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required."
+          },
+          "403": {
+            "description": "Subscription management permission required."
+          }
+        },
+        "tags": [
+          "Tenant Subscription"
+        ]
+      }
+    },
+    "/api/tenant-subscription/change": {
+      "post": {
+        "operationId": "TenantSubscriptionController_changeSubscription",
+        "summary": "Change seats, plugins or the payment interval",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeSubscriptionBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChangeSubscriptionResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required."
+          },
+          "403": {
+            "description": "Subscription management permission required."
+          }
+        },
+        "tags": [
+          "Tenant Subscription"
+        ]
+      }
+    },
+    "/api/tenant-subscription/cancel": {
+      "post": {
+        "operationId": "TenantSubscriptionController_cancelSubscription",
+        "summary": "Cancel the subscription on the terms the administrator confirmed",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CancelSubscriptionBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CancelSubscriptionResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required."
+          },
+          "403": {
+            "description": "Subscription management permission required."
+          }
+        },
+        "tags": [
+          "Tenant Subscription"
+        ]
+      }
+    },
+    "/api/tenant-subscription/resume": {
+      "post": {
+        "operationId": "TenantSubscriptionController_resumeSubscription",
+        "summary": "Take a cancellation back before the paid period ends",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResumeSubscriptionResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required."
+          },
+          "403": {
+            "description": "Subscription management permission required."
+          }
+        },
+        "tags": [
+          "Tenant Subscription"
+        ]
+      }
+    },
+    "/api/tenant-subscription/payment-page": {
+      "post": {
+        "operationId": "TenantSubscriptionController_openSubscriptionPaymentPage",
+        "summary": "Get the page to pay an overdue amount or change the payment method",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OpenSubscriptionPaymentPageBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OpenSubscriptionPaymentPageResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required."
+          },
+          "403": {
+            "description": "Subscription management permission required."
+          }
+        },
+        "tags": [
+          "Tenant Subscription"
+        ]
+      }
+    },
     "/api/todo-tasks": {
       "get": {
         "operationId": "TodoTasksController_list",
@@ -31365,6 +31715,10 @@
                     },
                     {
                       "const": "billing.manage",
+                      "type": "string"
+                    },
+                    {
+                      "const": "subscription.manage",
                       "type": "string"
                     },
                     {
@@ -193544,6 +193898,17 @@
                       "minimum": 0,
                       "maximum": 100,
                       "type": "integer"
+                    },
+                    "userLimitEnforcedFrom": {
+                      "anyOf": [
+                        {
+                          "format": "date-time",
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
                     }
                   },
                   "required": [
@@ -193554,7 +193919,8 @@
                     "accessEndsAt",
                     "accessEndedPageUrl",
                     "maxUsers",
-                    "maxUsersOverflowPercentage"
+                    "maxUsersOverflowPercentage",
+                    "userLimitEnforcedFrom"
                   ]
                 }
               },
@@ -193941,6 +194307,17 @@
                   "minimum": 0,
                   "maximum": 100,
                   "type": "integer"
+                },
+                "userLimitEnforcedFrom": {
+                  "anyOf": [
+                    {
+                      "format": "date-time",
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
                 }
               },
               "required": [
@@ -193951,7 +194328,8 @@
                 "accessEndsAt",
                 "accessEndedPageUrl",
                 "maxUsers",
-                "maxUsersOverflowPercentage"
+                "maxUsersOverflowPercentage",
+                "userLimitEnforcedFrom"
               ]
             }
           }
@@ -194146,6 +194524,17 @@
                 "maximum": 100,
                 "type": "integer"
               },
+              "userLimitEnforcedFrom": {
+                "anyOf": [
+                  {
+                    "format": "date-time",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
               "createdAt": {
                 "type": "string"
               },
@@ -194163,6 +194552,7 @@
               "accessEndedPageUrl",
               "maxUsers",
               "maxUsersOverflowPercentage",
+              "userLimitEnforcedFrom",
               "createdAt",
               "updatedAt"
             ]
@@ -194234,6 +194624,17 @@
             "minimum": 0,
             "maximum": 100,
             "type": "integer"
+          },
+          "userLimitEnforcedFrom": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         }
       },
@@ -194307,6 +194708,17 @@
                 "maximum": 100,
                 "type": "integer"
               },
+              "userLimitEnforcedFrom": {
+                "anyOf": [
+                  {
+                    "format": "date-time",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
               "createdAt": {
                 "type": "string"
               },
@@ -194324,6 +194736,7 @@
               "accessEndedPageUrl",
               "maxUsers",
               "maxUsersOverflowPercentage",
+              "userLimitEnforcedFrom",
               "createdAt",
               "updatedAt"
             ]
@@ -195264,6 +195677,17 @@
                 "maximum": 100,
                 "type": "integer"
               },
+              "userLimitEnforcedFrom": {
+                "anyOf": [
+                  {
+                    "format": "date-time",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
               "createdAt": {
                 "type": "string"
               },
@@ -195281,6 +195705,7 @@
               "accessEndedPageUrl",
               "maxUsers",
               "maxUsersOverflowPercentage",
+              "userLimitEnforcedFrom",
               "createdAt",
               "updatedAt"
             ]
@@ -196761,6 +197186,17 @@
                       "maximum": 100,
                       "type": "integer"
                     },
+                    "userLimitEnforcedFrom": {
+                      "anyOf": [
+                        {
+                          "format": "date-time",
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
                     "createdAt": {
                       "type": "string"
                     },
@@ -196778,6 +197214,7 @@
                     "accessEndedPageUrl",
                     "maxUsers",
                     "maxUsersOverflowPercentage",
+                    "userLimitEnforcedFrom",
                     "createdAt",
                     "updatedAt"
                   ]
@@ -197157,6 +197594,17 @@
                     "maximum": 100,
                     "type": "integer"
                   },
+                  "userLimitEnforcedFrom": {
+                    "anyOf": [
+                      {
+                        "format": "date-time",
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
                   "createdAt": {
                     "type": "string"
                   },
@@ -197174,6 +197622,7 @@
                   "accessEndedPageUrl",
                   "maxUsers",
                   "maxUsersOverflowPercentage",
+                  "userLimitEnforcedFrom",
                   "createdAt",
                   "updatedAt"
                 ]
@@ -197259,6 +197708,17 @@
             "minimum": 0,
             "maximum": 100,
             "type": "integer"
+          },
+          "userLimitEnforcedFrom": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         }
       },
@@ -197332,6 +197792,17 @@
                 "maximum": 100,
                 "type": "integer"
               },
+              "userLimitEnforcedFrom": {
+                "anyOf": [
+                  {
+                    "format": "date-time",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
               "createdAt": {
                 "type": "string"
               },
@@ -197349,6 +197820,7 @@
               "accessEndedPageUrl",
               "maxUsers",
               "maxUsersOverflowPercentage",
+              "userLimitEnforcedFrom",
               "createdAt",
               "updatedAt"
             ]
@@ -216367,6 +216839,3313 @@
       },
       "DisconnectGoogleCalendarResponse": {
         "type": "null"
+      },
+      "GetTenantSubscriptionResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "account": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "companyName": {
+                            "type": "string"
+                          },
+                          "countryCode": {
+                            "type": "string"
+                          },
+                          "address": {
+                            "type": "string"
+                          },
+                          "taxId": {
+                            "type": "string"
+                          },
+                          "billingEmail": {
+                            "type": "string"
+                          },
+                          "language": {
+                            "type": "string"
+                          },
+                          "isApproved": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "companyName",
+                          "countryCode",
+                          "address",
+                          "taxId",
+                          "billingEmail",
+                          "language",
+                          "isApproved"
+                        ]
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "suggestedAccount": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "companyName": {
+                            "type": "string"
+                          },
+                          "countryCode": {
+                            "type": "string"
+                          },
+                          "address": {
+                            "type": "string"
+                          },
+                          "taxId": {
+                            "type": "string"
+                          },
+                          "billingEmail": {
+                            "type": "string"
+                          },
+                          "language": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "subscription": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "status": {
+                            "anyOf": [
+                              {
+                                "const": "active",
+                                "type": "string"
+                              },
+                              {
+                                "const": "cancelling",
+                                "type": "string"
+                              },
+                              {
+                                "const": "past_due",
+                                "type": "string"
+                              },
+                              {
+                                "const": "ended",
+                                "type": "string"
+                              }
+                            ]
+                          },
+                          "interval": {
+                            "anyOf": [
+                              {
+                                "const": "monthly",
+                                "type": "string"
+                              },
+                              {
+                                "const": "yearly",
+                                "type": "string"
+                              }
+                            ]
+                          },
+                          "seats": {
+                            "type": "integer"
+                          },
+                          "pluginIds": {
+                            "type": "array",
+                            "items": {
+                              "anyOf": [
+                                {
+                                  "const": "competencies",
+                                  "type": "string"
+                                },
+                                {
+                                  "const": "phishing",
+                                  "type": "string"
+                                },
+                                {
+                                  "const": "content-marketplace",
+                                  "type": "string"
+                                }
+                              ]
+                            }
+                          },
+                          "currentPeriodEndsAt": {
+                            "type": "string"
+                          },
+                          "renewalPrice": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "currency": {
+                                    "anyOf": [
+                                      {
+                                        "const": "EUR",
+                                        "type": "string"
+                                      },
+                                      {
+                                        "const": "PLN",
+                                        "type": "string"
+                                      }
+                                    ]
+                                  },
+                                  "grossMinor": {
+                                    "minimum": 0,
+                                    "type": "integer"
+                                  }
+                                },
+                                "required": [
+                                  "currency",
+                                  "grossMinor"
+                                ]
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "accessEndsAt": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "scheduledChange": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "interval": {
+                                    "anyOf": [
+                                      {
+                                        "const": "monthly",
+                                        "type": "string"
+                                      },
+                                      {
+                                        "const": "yearly",
+                                        "type": "string"
+                                      }
+                                    ]
+                                  },
+                                  "seats": {
+                                    "type": "integer"
+                                  },
+                                  "pluginIds": {
+                                    "type": "array",
+                                    "items": {
+                                      "anyOf": [
+                                        {
+                                          "const": "competencies",
+                                          "type": "string"
+                                        },
+                                        {
+                                          "const": "phishing",
+                                          "type": "string"
+                                        },
+                                        {
+                                          "const": "content-marketplace",
+                                          "type": "string"
+                                        }
+                                      ]
+                                    }
+                                  },
+                                  "effectiveAt": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "interval",
+                                  "seats",
+                                  "pluginIds",
+                                  "effectiveAt"
+                                ]
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "canBeChanged": {
+                            "type": "boolean"
+                          },
+                          "firstChargeAt": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "isFree": {
+                            "type": "boolean"
+                          },
+                          "cancellation": {
+                            "anyOf": [
+                              {
+                                "additionalProperties": false,
+                                "type": "object",
+                                "properties": {
+                                  "subscriptionId": {
+                                    "format": "uuid",
+                                    "type": "string"
+                                  },
+                                  "effect": {
+                                    "anyOf": [
+                                      {
+                                        "const": "at_period_end",
+                                        "type": "string"
+                                      },
+                                      {
+                                        "const": "immediate",
+                                        "type": "string"
+                                      }
+                                    ]
+                                  },
+                                  "currentPeriodEndsAt": {
+                                    "format": "date-time",
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "subscriptionId",
+                                  "effect",
+                                  "currentPeriodEndsAt"
+                                ]
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          }
+                        },
+                        "required": [
+                          "status",
+                          "interval",
+                          "seats",
+                          "pluginIds",
+                          "currentPeriodEndsAt",
+                          "renewalPrice",
+                          "accessEndsAt",
+                          "scheduledChange",
+                          "canBeChanged",
+                          "firstChargeAt",
+                          "isFree",
+                          "cancellation"
+                        ]
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "invitation": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "format": "uuid",
+                            "type": "string"
+                          },
+                          "interval": {
+                            "anyOf": [
+                              {
+                                "const": "monthly",
+                                "type": "string"
+                              },
+                              {
+                                "const": "yearly",
+                                "type": "string"
+                              }
+                            ]
+                          },
+                          "seats": {
+                            "type": "integer"
+                          },
+                          "pluginIds": {
+                            "type": "array",
+                            "items": {
+                              "anyOf": [
+                                {
+                                  "const": "competencies",
+                                  "type": "string"
+                                },
+                                {
+                                  "const": "phishing",
+                                  "type": "string"
+                                },
+                                {
+                                  "const": "content-marketplace",
+                                  "type": "string"
+                                }
+                              ]
+                            }
+                          },
+                          "firstChargeAt": {
+                            "type": "string"
+                          },
+                          "quote": {
+                            "type": "object",
+                            "properties": {
+                              "currency": {
+                                "anyOf": [
+                                  {
+                                    "const": "EUR",
+                                    "type": "string"
+                                  },
+                                  {
+                                    "const": "PLN",
+                                    "type": "string"
+                                  }
+                                ]
+                              },
+                              "platformMinor": {
+                                "minimum": 0,
+                                "type": "integer"
+                              },
+                              "plugins": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "pluginId": {
+                                      "anyOf": [
+                                        {
+                                          "const": "competencies",
+                                          "type": "string"
+                                        },
+                                        {
+                                          "const": "phishing",
+                                          "type": "string"
+                                        },
+                                        {
+                                          "const": "content-marketplace",
+                                          "type": "string"
+                                        }
+                                      ]
+                                    },
+                                    "amountMinor": {
+                                      "minimum": 0,
+                                      "type": "integer"
+                                    }
+                                  },
+                                  "required": [
+                                    "pluginId",
+                                    "amountMinor"
+                                  ]
+                                }
+                              },
+                              "totalMinor": {
+                                "minimum": 0,
+                                "type": "integer"
+                              },
+                              "vatBasisPoints": {
+                                "minimum": 0,
+                                "type": "integer"
+                              },
+                              "vatMinor": {
+                                "minimum": 0,
+                                "type": "integer"
+                              },
+                              "grossMinor": {
+                                "minimum": 0,
+                                "type": "integer"
+                              },
+                              "renewsAt": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "currency",
+                              "platformMinor",
+                              "plugins",
+                              "totalMinor",
+                              "vatBasisPoints",
+                              "vatMinor",
+                              "grossMinor",
+                              "renewsAt"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "interval",
+                          "seats",
+                          "pluginIds",
+                          "firstChargeAt",
+                          "quote"
+                        ]
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "invoicedUntil": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "isActivating": {
+                    "type": "boolean"
+                  },
+                  "hasOpenCheckout": {
+                    "type": "boolean"
+                  },
+                  "availablePluginIds": {
+                    "type": "array",
+                    "items": {
+                      "anyOf": [
+                        {
+                          "const": "competencies",
+                          "type": "string"
+                        },
+                        {
+                          "const": "phishing",
+                          "type": "string"
+                        },
+                        {
+                          "const": "content-marketplace",
+                          "type": "string"
+                        }
+                      ]
+                    }
+                  },
+                  "enabledPluginIds": {
+                    "type": "array",
+                    "items": {
+                      "anyOf": [
+                        {
+                          "const": "competencies",
+                          "type": "string"
+                        },
+                        {
+                          "const": "phishing",
+                          "type": "string"
+                        },
+                        {
+                          "const": "content-marketplace",
+                          "type": "string"
+                        }
+                      ]
+                    }
+                  },
+                  "pluginIdsKeptOnlyByPlan": {
+                    "type": "array",
+                    "items": {
+                      "anyOf": [
+                        {
+                          "const": "competencies",
+                          "type": "string"
+                        },
+                        {
+                          "const": "phishing",
+                          "type": "string"
+                        },
+                        {
+                          "const": "content-marketplace",
+                          "type": "string"
+                        }
+                      ]
+                    }
+                  },
+                  "legalDocuments": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "anyOf": [
+                            {
+                              "const": "terms",
+                              "type": "string"
+                            },
+                            {
+                              "const": "data_processing",
+                              "type": "string"
+                            }
+                          ]
+                        },
+                        "version": {
+                          "type": "string"
+                        },
+                        "language": {
+                          "type": "string"
+                        },
+                        "url": {
+                          "pattern": "^https://",
+                          "type": "string"
+                        },
+                        "sha256": {
+                          "pattern": "^[a-f0-9]{64}$",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "kind",
+                        "version",
+                        "language",
+                        "url",
+                        "sha256"
+                      ]
+                    }
+                  },
+                  "activeUsersCount": {
+                    "minimum": 0,
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "account",
+                  "suggestedAccount",
+                  "subscription",
+                  "invitation",
+                  "invoicedUntil",
+                  "isActivating",
+                  "hasOpenCheckout",
+                  "availablePluginIds",
+                  "enabledPluginIds",
+                  "pluginIdsKeptOnlyByPlan",
+                  "legalDocuments",
+                  "activeUsersCount"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "SaveCompanyDetailsBody": {
+        "additionalProperties": false,
+        "type": "object",
+        "properties": {
+          "companyName": {
+            "minLength": 2,
+            "maxLength": 150,
+            "type": "string"
+          },
+          "countryCode": {
+            "pattern": "^[A-Z]{2}$",
+            "type": "string"
+          },
+          "address": {
+            "minLength": 5,
+            "maxLength": 300,
+            "type": "string"
+          },
+          "taxId": {
+            "minLength": 4,
+            "maxLength": 30,
+            "type": "string"
+          },
+          "billingEmail": {
+            "format": "email",
+            "maxLength": 160,
+            "type": "string"
+          },
+          "language": {
+            "anyOf": [
+              {
+                "const": "en",
+                "type": "string"
+              },
+              {
+                "const": "pl",
+                "type": "string"
+              },
+              {
+                "const": "de",
+                "type": "string"
+              },
+              {
+                "const": "lt",
+                "type": "string"
+              },
+              {
+                "const": "cs",
+                "type": "string"
+              },
+              {
+                "const": "es",
+                "type": "string"
+              },
+              {
+                "const": "fr",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        "required": [
+          "companyName",
+          "countryCode",
+          "address",
+          "taxId",
+          "billingEmail",
+          "language"
+        ]
+      },
+      "SaveCompanyDetailsResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "account": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "companyName": {
+                            "type": "string"
+                          },
+                          "countryCode": {
+                            "type": "string"
+                          },
+                          "address": {
+                            "type": "string"
+                          },
+                          "taxId": {
+                            "type": "string"
+                          },
+                          "billingEmail": {
+                            "type": "string"
+                          },
+                          "language": {
+                            "type": "string"
+                          },
+                          "isApproved": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "companyName",
+                          "countryCode",
+                          "address",
+                          "taxId",
+                          "billingEmail",
+                          "language",
+                          "isApproved"
+                        ]
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "suggestedAccount": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "companyName": {
+                            "type": "string"
+                          },
+                          "countryCode": {
+                            "type": "string"
+                          },
+                          "address": {
+                            "type": "string"
+                          },
+                          "taxId": {
+                            "type": "string"
+                          },
+                          "billingEmail": {
+                            "type": "string"
+                          },
+                          "language": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "subscription": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "status": {
+                            "anyOf": [
+                              {
+                                "const": "active",
+                                "type": "string"
+                              },
+                              {
+                                "const": "cancelling",
+                                "type": "string"
+                              },
+                              {
+                                "const": "past_due",
+                                "type": "string"
+                              },
+                              {
+                                "const": "ended",
+                                "type": "string"
+                              }
+                            ]
+                          },
+                          "interval": {
+                            "anyOf": [
+                              {
+                                "const": "monthly",
+                                "type": "string"
+                              },
+                              {
+                                "const": "yearly",
+                                "type": "string"
+                              }
+                            ]
+                          },
+                          "seats": {
+                            "type": "integer"
+                          },
+                          "pluginIds": {
+                            "type": "array",
+                            "items": {
+                              "anyOf": [
+                                {
+                                  "const": "competencies",
+                                  "type": "string"
+                                },
+                                {
+                                  "const": "phishing",
+                                  "type": "string"
+                                },
+                                {
+                                  "const": "content-marketplace",
+                                  "type": "string"
+                                }
+                              ]
+                            }
+                          },
+                          "currentPeriodEndsAt": {
+                            "type": "string"
+                          },
+                          "renewalPrice": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "currency": {
+                                    "anyOf": [
+                                      {
+                                        "const": "EUR",
+                                        "type": "string"
+                                      },
+                                      {
+                                        "const": "PLN",
+                                        "type": "string"
+                                      }
+                                    ]
+                                  },
+                                  "grossMinor": {
+                                    "minimum": 0,
+                                    "type": "integer"
+                                  }
+                                },
+                                "required": [
+                                  "currency",
+                                  "grossMinor"
+                                ]
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "accessEndsAt": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "scheduledChange": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "interval": {
+                                    "anyOf": [
+                                      {
+                                        "const": "monthly",
+                                        "type": "string"
+                                      },
+                                      {
+                                        "const": "yearly",
+                                        "type": "string"
+                                      }
+                                    ]
+                                  },
+                                  "seats": {
+                                    "type": "integer"
+                                  },
+                                  "pluginIds": {
+                                    "type": "array",
+                                    "items": {
+                                      "anyOf": [
+                                        {
+                                          "const": "competencies",
+                                          "type": "string"
+                                        },
+                                        {
+                                          "const": "phishing",
+                                          "type": "string"
+                                        },
+                                        {
+                                          "const": "content-marketplace",
+                                          "type": "string"
+                                        }
+                                      ]
+                                    }
+                                  },
+                                  "effectiveAt": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "interval",
+                                  "seats",
+                                  "pluginIds",
+                                  "effectiveAt"
+                                ]
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "canBeChanged": {
+                            "type": "boolean"
+                          },
+                          "firstChargeAt": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "isFree": {
+                            "type": "boolean"
+                          },
+                          "cancellation": {
+                            "anyOf": [
+                              {
+                                "additionalProperties": false,
+                                "type": "object",
+                                "properties": {
+                                  "subscriptionId": {
+                                    "format": "uuid",
+                                    "type": "string"
+                                  },
+                                  "effect": {
+                                    "anyOf": [
+                                      {
+                                        "const": "at_period_end",
+                                        "type": "string"
+                                      },
+                                      {
+                                        "const": "immediate",
+                                        "type": "string"
+                                      }
+                                    ]
+                                  },
+                                  "currentPeriodEndsAt": {
+                                    "format": "date-time",
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "subscriptionId",
+                                  "effect",
+                                  "currentPeriodEndsAt"
+                                ]
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          }
+                        },
+                        "required": [
+                          "status",
+                          "interval",
+                          "seats",
+                          "pluginIds",
+                          "currentPeriodEndsAt",
+                          "renewalPrice",
+                          "accessEndsAt",
+                          "scheduledChange",
+                          "canBeChanged",
+                          "firstChargeAt",
+                          "isFree",
+                          "cancellation"
+                        ]
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "invitation": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "format": "uuid",
+                            "type": "string"
+                          },
+                          "interval": {
+                            "anyOf": [
+                              {
+                                "const": "monthly",
+                                "type": "string"
+                              },
+                              {
+                                "const": "yearly",
+                                "type": "string"
+                              }
+                            ]
+                          },
+                          "seats": {
+                            "type": "integer"
+                          },
+                          "pluginIds": {
+                            "type": "array",
+                            "items": {
+                              "anyOf": [
+                                {
+                                  "const": "competencies",
+                                  "type": "string"
+                                },
+                                {
+                                  "const": "phishing",
+                                  "type": "string"
+                                },
+                                {
+                                  "const": "content-marketplace",
+                                  "type": "string"
+                                }
+                              ]
+                            }
+                          },
+                          "firstChargeAt": {
+                            "type": "string"
+                          },
+                          "quote": {
+                            "type": "object",
+                            "properties": {
+                              "currency": {
+                                "anyOf": [
+                                  {
+                                    "const": "EUR",
+                                    "type": "string"
+                                  },
+                                  {
+                                    "const": "PLN",
+                                    "type": "string"
+                                  }
+                                ]
+                              },
+                              "platformMinor": {
+                                "minimum": 0,
+                                "type": "integer"
+                              },
+                              "plugins": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "pluginId": {
+                                      "anyOf": [
+                                        {
+                                          "const": "competencies",
+                                          "type": "string"
+                                        },
+                                        {
+                                          "const": "phishing",
+                                          "type": "string"
+                                        },
+                                        {
+                                          "const": "content-marketplace",
+                                          "type": "string"
+                                        }
+                                      ]
+                                    },
+                                    "amountMinor": {
+                                      "minimum": 0,
+                                      "type": "integer"
+                                    }
+                                  },
+                                  "required": [
+                                    "pluginId",
+                                    "amountMinor"
+                                  ]
+                                }
+                              },
+                              "totalMinor": {
+                                "minimum": 0,
+                                "type": "integer"
+                              },
+                              "vatBasisPoints": {
+                                "minimum": 0,
+                                "type": "integer"
+                              },
+                              "vatMinor": {
+                                "minimum": 0,
+                                "type": "integer"
+                              },
+                              "grossMinor": {
+                                "minimum": 0,
+                                "type": "integer"
+                              },
+                              "renewsAt": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "currency",
+                              "platformMinor",
+                              "plugins",
+                              "totalMinor",
+                              "vatBasisPoints",
+                              "vatMinor",
+                              "grossMinor",
+                              "renewsAt"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "interval",
+                          "seats",
+                          "pluginIds",
+                          "firstChargeAt",
+                          "quote"
+                        ]
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "invoicedUntil": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "isActivating": {
+                    "type": "boolean"
+                  },
+                  "hasOpenCheckout": {
+                    "type": "boolean"
+                  },
+                  "availablePluginIds": {
+                    "type": "array",
+                    "items": {
+                      "anyOf": [
+                        {
+                          "const": "competencies",
+                          "type": "string"
+                        },
+                        {
+                          "const": "phishing",
+                          "type": "string"
+                        },
+                        {
+                          "const": "content-marketplace",
+                          "type": "string"
+                        }
+                      ]
+                    }
+                  },
+                  "enabledPluginIds": {
+                    "type": "array",
+                    "items": {
+                      "anyOf": [
+                        {
+                          "const": "competencies",
+                          "type": "string"
+                        },
+                        {
+                          "const": "phishing",
+                          "type": "string"
+                        },
+                        {
+                          "const": "content-marketplace",
+                          "type": "string"
+                        }
+                      ]
+                    }
+                  },
+                  "pluginIdsKeptOnlyByPlan": {
+                    "type": "array",
+                    "items": {
+                      "anyOf": [
+                        {
+                          "const": "competencies",
+                          "type": "string"
+                        },
+                        {
+                          "const": "phishing",
+                          "type": "string"
+                        },
+                        {
+                          "const": "content-marketplace",
+                          "type": "string"
+                        }
+                      ]
+                    }
+                  },
+                  "legalDocuments": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "anyOf": [
+                            {
+                              "const": "terms",
+                              "type": "string"
+                            },
+                            {
+                              "const": "data_processing",
+                              "type": "string"
+                            }
+                          ]
+                        },
+                        "version": {
+                          "type": "string"
+                        },
+                        "language": {
+                          "type": "string"
+                        },
+                        "url": {
+                          "pattern": "^https://",
+                          "type": "string"
+                        },
+                        "sha256": {
+                          "pattern": "^[a-f0-9]{64}$",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "kind",
+                        "version",
+                        "language",
+                        "url",
+                        "sha256"
+                      ]
+                    }
+                  },
+                  "activeUsersCount": {
+                    "minimum": 0,
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "account",
+                  "suggestedAccount",
+                  "subscription",
+                  "invitation",
+                  "invoicedUntil",
+                  "isActivating",
+                  "hasOpenCheckout",
+                  "availablePluginIds",
+                  "enabledPluginIds",
+                  "pluginIdsKeptOnlyByPlan",
+                  "legalDocuments",
+                  "activeUsersCount"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "GetSubscriptionQuoteBody": {
+        "additionalProperties": false,
+        "type": "object",
+        "properties": {
+          "interval": {
+            "anyOf": [
+              {
+                "const": "monthly",
+                "type": "string"
+              },
+              {
+                "const": "yearly",
+                "type": "string"
+              }
+            ]
+          },
+          "seats": {
+            "minimum": 1,
+            "type": "integer"
+          },
+          "pluginIds": {
+            "uniqueItems": true,
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "const": "competencies",
+                  "type": "string"
+                },
+                {
+                  "const": "phishing",
+                  "type": "string"
+                },
+                {
+                  "const": "content-marketplace",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        "required": [
+          "interval",
+          "seats",
+          "pluginIds"
+        ]
+      },
+      "GetSubscriptionQuoteResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "currency": {
+                "anyOf": [
+                  {
+                    "const": "EUR",
+                    "type": "string"
+                  },
+                  {
+                    "const": "PLN",
+                    "type": "string"
+                  }
+                ]
+              },
+              "platformMinor": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "plugins": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "pluginId": {
+                      "anyOf": [
+                        {
+                          "const": "competencies",
+                          "type": "string"
+                        },
+                        {
+                          "const": "phishing",
+                          "type": "string"
+                        },
+                        {
+                          "const": "content-marketplace",
+                          "type": "string"
+                        }
+                      ]
+                    },
+                    "amountMinor": {
+                      "minimum": 0,
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "pluginId",
+                    "amountMinor"
+                  ]
+                }
+              },
+              "totalMinor": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "vatBasisPoints": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "vatMinor": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "grossMinor": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "renewsAt": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "currency",
+              "platformMinor",
+              "plugins",
+              "totalMinor",
+              "vatBasisPoints",
+              "vatMinor",
+              "grossMinor",
+              "renewsAt"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "StartSubscriptionCheckoutBody": {
+        "additionalProperties": false,
+        "type": "object",
+        "properties": {
+          "selection": {
+            "additionalProperties": false,
+            "type": "object",
+            "properties": {
+              "interval": {
+                "anyOf": [
+                  {
+                    "const": "monthly",
+                    "type": "string"
+                  },
+                  {
+                    "const": "yearly",
+                    "type": "string"
+                  }
+                ]
+              },
+              "seats": {
+                "minimum": 1,
+                "type": "integer"
+              },
+              "pluginIds": {
+                "uniqueItems": true,
+                "type": "array",
+                "items": {
+                  "anyOf": [
+                    {
+                      "const": "competencies",
+                      "type": "string"
+                    },
+                    {
+                      "const": "phishing",
+                      "type": "string"
+                    },
+                    {
+                      "const": "content-marketplace",
+                      "type": "string"
+                    }
+                  ]
+                }
+              }
+            },
+            "required": [
+              "interval",
+              "seats",
+              "pluginIds"
+            ]
+          },
+          "invitationId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "confirmation": {
+            "additionalProperties": false,
+            "type": "object",
+            "properties": {
+              "expectedGrossMinor": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "acceptedDocuments": {
+                "maxItems": 10,
+                "type": "array",
+                "items": {
+                  "pattern": "^[a-f0-9]{64}$",
+                  "type": "string"
+                }
+              },
+              "soleTrader": {
+                "anyOf": [
+                  {
+                    "additionalProperties": false,
+                    "type": "object",
+                    "properties": {
+                      "requestsEarlyStart": {
+                        "const": true,
+                        "type": "boolean"
+                      },
+                      "isProfessionalPurchase": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "requestsEarlyStart",
+                      "isProfessionalPurchase"
+                    ]
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "expectedGrossMinor",
+              "acceptedDocuments",
+              "soleTrader"
+            ]
+          }
+        },
+        "required": [
+          "selection",
+          "confirmation"
+        ]
+      },
+      "StartSubscriptionCheckoutResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "orderId": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "checkoutUrl": {
+                "pattern": "^https://",
+                "type": "string"
+              }
+            },
+            "required": [
+              "orderId",
+              "checkoutUrl"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "GetSubscriptionOrderResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "kind": {
+                "anyOf": [
+                  {
+                    "const": "purchase",
+                    "type": "string"
+                  },
+                  {
+                    "const": "change",
+                    "type": "string"
+                  }
+                ]
+              },
+              "payment": {
+                "anyOf": [
+                  {
+                    "const": "pending",
+                    "type": "string"
+                  },
+                  {
+                    "const": "paid",
+                    "type": "string"
+                  },
+                  {
+                    "const": "scheduled",
+                    "type": "string"
+                  },
+                  {
+                    "const": "failed",
+                    "type": "string"
+                  },
+                  {
+                    "const": "expired",
+                    "type": "string"
+                  }
+                ]
+              },
+              "fulfillment": {
+                "anyOf": [
+                  {
+                    "const": "pending",
+                    "type": "string"
+                  },
+                  {
+                    "const": "fulfilled",
+                    "type": "string"
+                  },
+                  {
+                    "const": "under_review",
+                    "type": "string"
+                  },
+                  {
+                    "const": "settled",
+                    "type": "string"
+                  },
+                  {
+                    "const": "none",
+                    "type": "string"
+                  }
+                ]
+              },
+              "charged": {
+                "type": "object",
+                "properties": {
+                  "currency": {
+                    "anyOf": [
+                      {
+                        "const": "EUR",
+                        "type": "string"
+                      },
+                      {
+                        "const": "PLN",
+                        "type": "string"
+                      }
+                    ]
+                  },
+                  "grossMinor": {
+                    "minimum": 0,
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "currency",
+                  "grossMinor"
+                ]
+              },
+              "firstChargeAt": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "kind",
+              "payment",
+              "fulfillment",
+              "charged",
+              "firstChargeAt"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "GetSubscriptionChangeQuoteBody": {
+        "additionalProperties": false,
+        "type": "object",
+        "properties": {
+          "interval": {
+            "anyOf": [
+              {
+                "const": "monthly",
+                "type": "string"
+              },
+              {
+                "const": "yearly",
+                "type": "string"
+              }
+            ]
+          },
+          "seats": {
+            "minimum": 1,
+            "type": "integer"
+          },
+          "pluginIds": {
+            "uniqueItems": true,
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "const": "competencies",
+                  "type": "string"
+                },
+                {
+                  "const": "phishing",
+                  "type": "string"
+                },
+                {
+                  "const": "content-marketplace",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "pluginsStart": {
+            "anyOf": [
+              {
+                "const": "now",
+                "type": "string"
+              },
+              {
+                "const": "next_payment",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        "required": [
+          "interval",
+          "seats",
+          "pluginIds"
+        ]
+      },
+      "GetSubscriptionChangeQuoteResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "currency": {
+                "anyOf": [
+                  {
+                    "const": "EUR",
+                    "type": "string"
+                  },
+                  {
+                    "const": "PLN",
+                    "type": "string"
+                  }
+                ]
+              },
+              "vatBasisPoints": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "now": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "seats": {
+                        "anyOf": [
+                          {
+                            "type": "integer"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "pluginIds": {
+                        "type": "array",
+                        "items": {
+                          "anyOf": [
+                            {
+                              "const": "competencies",
+                              "type": "string"
+                            },
+                            {
+                              "const": "phishing",
+                              "type": "string"
+                            },
+                            {
+                              "const": "content-marketplace",
+                              "type": "string"
+                            }
+                          ]
+                        }
+                      },
+                      "platformMinor": {
+                        "minimum": 0,
+                        "type": "integer"
+                      },
+                      "plugins": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "pluginId": {
+                              "anyOf": [
+                                {
+                                  "const": "competencies",
+                                  "type": "string"
+                                },
+                                {
+                                  "const": "phishing",
+                                  "type": "string"
+                                },
+                                {
+                                  "const": "content-marketplace",
+                                  "type": "string"
+                                }
+                              ]
+                            },
+                            "amountMinor": {
+                              "minimum": 0,
+                              "type": "integer"
+                            }
+                          },
+                          "required": [
+                            "pluginId",
+                            "amountMinor"
+                          ]
+                        }
+                      },
+                      "totalMinor": {
+                        "minimum": 0,
+                        "type": "integer"
+                      },
+                      "vatMinor": {
+                        "minimum": 0,
+                        "type": "integer"
+                      },
+                      "grossMinor": {
+                        "minimum": 0,
+                        "type": "integer"
+                      }
+                    },
+                    "required": [
+                      "seats",
+                      "pluginIds",
+                      "platformMinor",
+                      "plugins",
+                      "totalMinor",
+                      "vatMinor",
+                      "grossMinor"
+                    ]
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "renewal": {
+                "type": "object",
+                "properties": {
+                  "interval": {
+                    "anyOf": [
+                      {
+                        "const": "monthly",
+                        "type": "string"
+                      },
+                      {
+                        "const": "yearly",
+                        "type": "string"
+                      }
+                    ]
+                  },
+                  "seats": {
+                    "type": "integer"
+                  },
+                  "pluginIds": {
+                    "type": "array",
+                    "items": {
+                      "anyOf": [
+                        {
+                          "const": "competencies",
+                          "type": "string"
+                        },
+                        {
+                          "const": "phishing",
+                          "type": "string"
+                        },
+                        {
+                          "const": "content-marketplace",
+                          "type": "string"
+                        }
+                      ]
+                    }
+                  },
+                  "startsAt": {
+                    "type": "string"
+                  },
+                  "grossMinor": {
+                    "minimum": 0,
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "interval",
+                  "seats",
+                  "pluginIds",
+                  "startsAt",
+                  "grossMinor"
+                ]
+              }
+            },
+            "required": [
+              "currency",
+              "vatBasisPoints",
+              "now",
+              "renewal"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "ChangeSubscriptionBody": {
+        "additionalProperties": false,
+        "type": "object",
+        "properties": {
+          "selection": {
+            "additionalProperties": false,
+            "type": "object",
+            "properties": {
+              "interval": {
+                "anyOf": [
+                  {
+                    "const": "monthly",
+                    "type": "string"
+                  },
+                  {
+                    "const": "yearly",
+                    "type": "string"
+                  }
+                ]
+              },
+              "seats": {
+                "minimum": 1,
+                "type": "integer"
+              },
+              "pluginIds": {
+                "uniqueItems": true,
+                "type": "array",
+                "items": {
+                  "anyOf": [
+                    {
+                      "const": "competencies",
+                      "type": "string"
+                    },
+                    {
+                      "const": "phishing",
+                      "type": "string"
+                    },
+                    {
+                      "const": "content-marketplace",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "pluginsStart": {
+                "anyOf": [
+                  {
+                    "const": "now",
+                    "type": "string"
+                  },
+                  {
+                    "const": "next_payment",
+                    "type": "string"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "interval",
+              "seats",
+              "pluginIds"
+            ]
+          },
+          "expectedNowGrossMinor": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "expectedRenewalGrossMinor": {
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "selection",
+          "expectedNowGrossMinor",
+          "expectedRenewalGrossMinor"
+        ]
+      },
+      "ChangeSubscriptionResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "orderId": {
+                "anyOf": [
+                  {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "checkoutUrl": {
+                "anyOf": [
+                  {
+                    "pattern": "^https://",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "orderId",
+              "checkoutUrl"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "CancelSubscriptionBody": {
+        "additionalProperties": false,
+        "type": "object",
+        "properties": {
+          "cancellation": {
+            "additionalProperties": false,
+            "type": "object",
+            "properties": {
+              "subscriptionId": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "effect": {
+                "anyOf": [
+                  {
+                    "const": "at_period_end",
+                    "type": "string"
+                  },
+                  {
+                    "const": "immediate",
+                    "type": "string"
+                  }
+                ]
+              },
+              "currentPeriodEndsAt": {
+                "format": "date-time",
+                "type": "string"
+              }
+            },
+            "required": [
+              "subscriptionId",
+              "effect",
+              "currentPeriodEndsAt"
+            ]
+          }
+        },
+        "required": [
+          "cancellation"
+        ]
+      },
+      "CancelSubscriptionResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "account": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "companyName": {
+                            "type": "string"
+                          },
+                          "countryCode": {
+                            "type": "string"
+                          },
+                          "address": {
+                            "type": "string"
+                          },
+                          "taxId": {
+                            "type": "string"
+                          },
+                          "billingEmail": {
+                            "type": "string"
+                          },
+                          "language": {
+                            "type": "string"
+                          },
+                          "isApproved": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "companyName",
+                          "countryCode",
+                          "address",
+                          "taxId",
+                          "billingEmail",
+                          "language",
+                          "isApproved"
+                        ]
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "suggestedAccount": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "companyName": {
+                            "type": "string"
+                          },
+                          "countryCode": {
+                            "type": "string"
+                          },
+                          "address": {
+                            "type": "string"
+                          },
+                          "taxId": {
+                            "type": "string"
+                          },
+                          "billingEmail": {
+                            "type": "string"
+                          },
+                          "language": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "subscription": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "status": {
+                            "anyOf": [
+                              {
+                                "const": "active",
+                                "type": "string"
+                              },
+                              {
+                                "const": "cancelling",
+                                "type": "string"
+                              },
+                              {
+                                "const": "past_due",
+                                "type": "string"
+                              },
+                              {
+                                "const": "ended",
+                                "type": "string"
+                              }
+                            ]
+                          },
+                          "interval": {
+                            "anyOf": [
+                              {
+                                "const": "monthly",
+                                "type": "string"
+                              },
+                              {
+                                "const": "yearly",
+                                "type": "string"
+                              }
+                            ]
+                          },
+                          "seats": {
+                            "type": "integer"
+                          },
+                          "pluginIds": {
+                            "type": "array",
+                            "items": {
+                              "anyOf": [
+                                {
+                                  "const": "competencies",
+                                  "type": "string"
+                                },
+                                {
+                                  "const": "phishing",
+                                  "type": "string"
+                                },
+                                {
+                                  "const": "content-marketplace",
+                                  "type": "string"
+                                }
+                              ]
+                            }
+                          },
+                          "currentPeriodEndsAt": {
+                            "type": "string"
+                          },
+                          "renewalPrice": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "currency": {
+                                    "anyOf": [
+                                      {
+                                        "const": "EUR",
+                                        "type": "string"
+                                      },
+                                      {
+                                        "const": "PLN",
+                                        "type": "string"
+                                      }
+                                    ]
+                                  },
+                                  "grossMinor": {
+                                    "minimum": 0,
+                                    "type": "integer"
+                                  }
+                                },
+                                "required": [
+                                  "currency",
+                                  "grossMinor"
+                                ]
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "accessEndsAt": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "scheduledChange": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "interval": {
+                                    "anyOf": [
+                                      {
+                                        "const": "monthly",
+                                        "type": "string"
+                                      },
+                                      {
+                                        "const": "yearly",
+                                        "type": "string"
+                                      }
+                                    ]
+                                  },
+                                  "seats": {
+                                    "type": "integer"
+                                  },
+                                  "pluginIds": {
+                                    "type": "array",
+                                    "items": {
+                                      "anyOf": [
+                                        {
+                                          "const": "competencies",
+                                          "type": "string"
+                                        },
+                                        {
+                                          "const": "phishing",
+                                          "type": "string"
+                                        },
+                                        {
+                                          "const": "content-marketplace",
+                                          "type": "string"
+                                        }
+                                      ]
+                                    }
+                                  },
+                                  "effectiveAt": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "interval",
+                                  "seats",
+                                  "pluginIds",
+                                  "effectiveAt"
+                                ]
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "canBeChanged": {
+                            "type": "boolean"
+                          },
+                          "firstChargeAt": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "isFree": {
+                            "type": "boolean"
+                          },
+                          "cancellation": {
+                            "anyOf": [
+                              {
+                                "additionalProperties": false,
+                                "type": "object",
+                                "properties": {
+                                  "subscriptionId": {
+                                    "format": "uuid",
+                                    "type": "string"
+                                  },
+                                  "effect": {
+                                    "anyOf": [
+                                      {
+                                        "const": "at_period_end",
+                                        "type": "string"
+                                      },
+                                      {
+                                        "const": "immediate",
+                                        "type": "string"
+                                      }
+                                    ]
+                                  },
+                                  "currentPeriodEndsAt": {
+                                    "format": "date-time",
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "subscriptionId",
+                                  "effect",
+                                  "currentPeriodEndsAt"
+                                ]
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          }
+                        },
+                        "required": [
+                          "status",
+                          "interval",
+                          "seats",
+                          "pluginIds",
+                          "currentPeriodEndsAt",
+                          "renewalPrice",
+                          "accessEndsAt",
+                          "scheduledChange",
+                          "canBeChanged",
+                          "firstChargeAt",
+                          "isFree",
+                          "cancellation"
+                        ]
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "invitation": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "format": "uuid",
+                            "type": "string"
+                          },
+                          "interval": {
+                            "anyOf": [
+                              {
+                                "const": "monthly",
+                                "type": "string"
+                              },
+                              {
+                                "const": "yearly",
+                                "type": "string"
+                              }
+                            ]
+                          },
+                          "seats": {
+                            "type": "integer"
+                          },
+                          "pluginIds": {
+                            "type": "array",
+                            "items": {
+                              "anyOf": [
+                                {
+                                  "const": "competencies",
+                                  "type": "string"
+                                },
+                                {
+                                  "const": "phishing",
+                                  "type": "string"
+                                },
+                                {
+                                  "const": "content-marketplace",
+                                  "type": "string"
+                                }
+                              ]
+                            }
+                          },
+                          "firstChargeAt": {
+                            "type": "string"
+                          },
+                          "quote": {
+                            "type": "object",
+                            "properties": {
+                              "currency": {
+                                "anyOf": [
+                                  {
+                                    "const": "EUR",
+                                    "type": "string"
+                                  },
+                                  {
+                                    "const": "PLN",
+                                    "type": "string"
+                                  }
+                                ]
+                              },
+                              "platformMinor": {
+                                "minimum": 0,
+                                "type": "integer"
+                              },
+                              "plugins": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "pluginId": {
+                                      "anyOf": [
+                                        {
+                                          "const": "competencies",
+                                          "type": "string"
+                                        },
+                                        {
+                                          "const": "phishing",
+                                          "type": "string"
+                                        },
+                                        {
+                                          "const": "content-marketplace",
+                                          "type": "string"
+                                        }
+                                      ]
+                                    },
+                                    "amountMinor": {
+                                      "minimum": 0,
+                                      "type": "integer"
+                                    }
+                                  },
+                                  "required": [
+                                    "pluginId",
+                                    "amountMinor"
+                                  ]
+                                }
+                              },
+                              "totalMinor": {
+                                "minimum": 0,
+                                "type": "integer"
+                              },
+                              "vatBasisPoints": {
+                                "minimum": 0,
+                                "type": "integer"
+                              },
+                              "vatMinor": {
+                                "minimum": 0,
+                                "type": "integer"
+                              },
+                              "grossMinor": {
+                                "minimum": 0,
+                                "type": "integer"
+                              },
+                              "renewsAt": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "currency",
+                              "platformMinor",
+                              "plugins",
+                              "totalMinor",
+                              "vatBasisPoints",
+                              "vatMinor",
+                              "grossMinor",
+                              "renewsAt"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "interval",
+                          "seats",
+                          "pluginIds",
+                          "firstChargeAt",
+                          "quote"
+                        ]
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "invoicedUntil": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "isActivating": {
+                    "type": "boolean"
+                  },
+                  "hasOpenCheckout": {
+                    "type": "boolean"
+                  },
+                  "availablePluginIds": {
+                    "type": "array",
+                    "items": {
+                      "anyOf": [
+                        {
+                          "const": "competencies",
+                          "type": "string"
+                        },
+                        {
+                          "const": "phishing",
+                          "type": "string"
+                        },
+                        {
+                          "const": "content-marketplace",
+                          "type": "string"
+                        }
+                      ]
+                    }
+                  },
+                  "enabledPluginIds": {
+                    "type": "array",
+                    "items": {
+                      "anyOf": [
+                        {
+                          "const": "competencies",
+                          "type": "string"
+                        },
+                        {
+                          "const": "phishing",
+                          "type": "string"
+                        },
+                        {
+                          "const": "content-marketplace",
+                          "type": "string"
+                        }
+                      ]
+                    }
+                  },
+                  "pluginIdsKeptOnlyByPlan": {
+                    "type": "array",
+                    "items": {
+                      "anyOf": [
+                        {
+                          "const": "competencies",
+                          "type": "string"
+                        },
+                        {
+                          "const": "phishing",
+                          "type": "string"
+                        },
+                        {
+                          "const": "content-marketplace",
+                          "type": "string"
+                        }
+                      ]
+                    }
+                  },
+                  "legalDocuments": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "anyOf": [
+                            {
+                              "const": "terms",
+                              "type": "string"
+                            },
+                            {
+                              "const": "data_processing",
+                              "type": "string"
+                            }
+                          ]
+                        },
+                        "version": {
+                          "type": "string"
+                        },
+                        "language": {
+                          "type": "string"
+                        },
+                        "url": {
+                          "pattern": "^https://",
+                          "type": "string"
+                        },
+                        "sha256": {
+                          "pattern": "^[a-f0-9]{64}$",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "kind",
+                        "version",
+                        "language",
+                        "url",
+                        "sha256"
+                      ]
+                    }
+                  },
+                  "activeUsersCount": {
+                    "minimum": 0,
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "account",
+                  "suggestedAccount",
+                  "subscription",
+                  "invitation",
+                  "invoicedUntil",
+                  "isActivating",
+                  "hasOpenCheckout",
+                  "availablePluginIds",
+                  "enabledPluginIds",
+                  "pluginIdsKeptOnlyByPlan",
+                  "legalDocuments",
+                  "activeUsersCount"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "ResumeSubscriptionResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "account": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "companyName": {
+                            "type": "string"
+                          },
+                          "countryCode": {
+                            "type": "string"
+                          },
+                          "address": {
+                            "type": "string"
+                          },
+                          "taxId": {
+                            "type": "string"
+                          },
+                          "billingEmail": {
+                            "type": "string"
+                          },
+                          "language": {
+                            "type": "string"
+                          },
+                          "isApproved": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "companyName",
+                          "countryCode",
+                          "address",
+                          "taxId",
+                          "billingEmail",
+                          "language",
+                          "isApproved"
+                        ]
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "suggestedAccount": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "companyName": {
+                            "type": "string"
+                          },
+                          "countryCode": {
+                            "type": "string"
+                          },
+                          "address": {
+                            "type": "string"
+                          },
+                          "taxId": {
+                            "type": "string"
+                          },
+                          "billingEmail": {
+                            "type": "string"
+                          },
+                          "language": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "subscription": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "status": {
+                            "anyOf": [
+                              {
+                                "const": "active",
+                                "type": "string"
+                              },
+                              {
+                                "const": "cancelling",
+                                "type": "string"
+                              },
+                              {
+                                "const": "past_due",
+                                "type": "string"
+                              },
+                              {
+                                "const": "ended",
+                                "type": "string"
+                              }
+                            ]
+                          },
+                          "interval": {
+                            "anyOf": [
+                              {
+                                "const": "monthly",
+                                "type": "string"
+                              },
+                              {
+                                "const": "yearly",
+                                "type": "string"
+                              }
+                            ]
+                          },
+                          "seats": {
+                            "type": "integer"
+                          },
+                          "pluginIds": {
+                            "type": "array",
+                            "items": {
+                              "anyOf": [
+                                {
+                                  "const": "competencies",
+                                  "type": "string"
+                                },
+                                {
+                                  "const": "phishing",
+                                  "type": "string"
+                                },
+                                {
+                                  "const": "content-marketplace",
+                                  "type": "string"
+                                }
+                              ]
+                            }
+                          },
+                          "currentPeriodEndsAt": {
+                            "type": "string"
+                          },
+                          "renewalPrice": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "currency": {
+                                    "anyOf": [
+                                      {
+                                        "const": "EUR",
+                                        "type": "string"
+                                      },
+                                      {
+                                        "const": "PLN",
+                                        "type": "string"
+                                      }
+                                    ]
+                                  },
+                                  "grossMinor": {
+                                    "minimum": 0,
+                                    "type": "integer"
+                                  }
+                                },
+                                "required": [
+                                  "currency",
+                                  "grossMinor"
+                                ]
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "accessEndsAt": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "scheduledChange": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "interval": {
+                                    "anyOf": [
+                                      {
+                                        "const": "monthly",
+                                        "type": "string"
+                                      },
+                                      {
+                                        "const": "yearly",
+                                        "type": "string"
+                                      }
+                                    ]
+                                  },
+                                  "seats": {
+                                    "type": "integer"
+                                  },
+                                  "pluginIds": {
+                                    "type": "array",
+                                    "items": {
+                                      "anyOf": [
+                                        {
+                                          "const": "competencies",
+                                          "type": "string"
+                                        },
+                                        {
+                                          "const": "phishing",
+                                          "type": "string"
+                                        },
+                                        {
+                                          "const": "content-marketplace",
+                                          "type": "string"
+                                        }
+                                      ]
+                                    }
+                                  },
+                                  "effectiveAt": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "interval",
+                                  "seats",
+                                  "pluginIds",
+                                  "effectiveAt"
+                                ]
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "canBeChanged": {
+                            "type": "boolean"
+                          },
+                          "firstChargeAt": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "isFree": {
+                            "type": "boolean"
+                          },
+                          "cancellation": {
+                            "anyOf": [
+                              {
+                                "additionalProperties": false,
+                                "type": "object",
+                                "properties": {
+                                  "subscriptionId": {
+                                    "format": "uuid",
+                                    "type": "string"
+                                  },
+                                  "effect": {
+                                    "anyOf": [
+                                      {
+                                        "const": "at_period_end",
+                                        "type": "string"
+                                      },
+                                      {
+                                        "const": "immediate",
+                                        "type": "string"
+                                      }
+                                    ]
+                                  },
+                                  "currentPeriodEndsAt": {
+                                    "format": "date-time",
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "subscriptionId",
+                                  "effect",
+                                  "currentPeriodEndsAt"
+                                ]
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          }
+                        },
+                        "required": [
+                          "status",
+                          "interval",
+                          "seats",
+                          "pluginIds",
+                          "currentPeriodEndsAt",
+                          "renewalPrice",
+                          "accessEndsAt",
+                          "scheduledChange",
+                          "canBeChanged",
+                          "firstChargeAt",
+                          "isFree",
+                          "cancellation"
+                        ]
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "invitation": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "format": "uuid",
+                            "type": "string"
+                          },
+                          "interval": {
+                            "anyOf": [
+                              {
+                                "const": "monthly",
+                                "type": "string"
+                              },
+                              {
+                                "const": "yearly",
+                                "type": "string"
+                              }
+                            ]
+                          },
+                          "seats": {
+                            "type": "integer"
+                          },
+                          "pluginIds": {
+                            "type": "array",
+                            "items": {
+                              "anyOf": [
+                                {
+                                  "const": "competencies",
+                                  "type": "string"
+                                },
+                                {
+                                  "const": "phishing",
+                                  "type": "string"
+                                },
+                                {
+                                  "const": "content-marketplace",
+                                  "type": "string"
+                                }
+                              ]
+                            }
+                          },
+                          "firstChargeAt": {
+                            "type": "string"
+                          },
+                          "quote": {
+                            "type": "object",
+                            "properties": {
+                              "currency": {
+                                "anyOf": [
+                                  {
+                                    "const": "EUR",
+                                    "type": "string"
+                                  },
+                                  {
+                                    "const": "PLN",
+                                    "type": "string"
+                                  }
+                                ]
+                              },
+                              "platformMinor": {
+                                "minimum": 0,
+                                "type": "integer"
+                              },
+                              "plugins": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "pluginId": {
+                                      "anyOf": [
+                                        {
+                                          "const": "competencies",
+                                          "type": "string"
+                                        },
+                                        {
+                                          "const": "phishing",
+                                          "type": "string"
+                                        },
+                                        {
+                                          "const": "content-marketplace",
+                                          "type": "string"
+                                        }
+                                      ]
+                                    },
+                                    "amountMinor": {
+                                      "minimum": 0,
+                                      "type": "integer"
+                                    }
+                                  },
+                                  "required": [
+                                    "pluginId",
+                                    "amountMinor"
+                                  ]
+                                }
+                              },
+                              "totalMinor": {
+                                "minimum": 0,
+                                "type": "integer"
+                              },
+                              "vatBasisPoints": {
+                                "minimum": 0,
+                                "type": "integer"
+                              },
+                              "vatMinor": {
+                                "minimum": 0,
+                                "type": "integer"
+                              },
+                              "grossMinor": {
+                                "minimum": 0,
+                                "type": "integer"
+                              },
+                              "renewsAt": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "currency",
+                              "platformMinor",
+                              "plugins",
+                              "totalMinor",
+                              "vatBasisPoints",
+                              "vatMinor",
+                              "grossMinor",
+                              "renewsAt"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "interval",
+                          "seats",
+                          "pluginIds",
+                          "firstChargeAt",
+                          "quote"
+                        ]
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "invoicedUntil": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "isActivating": {
+                    "type": "boolean"
+                  },
+                  "hasOpenCheckout": {
+                    "type": "boolean"
+                  },
+                  "availablePluginIds": {
+                    "type": "array",
+                    "items": {
+                      "anyOf": [
+                        {
+                          "const": "competencies",
+                          "type": "string"
+                        },
+                        {
+                          "const": "phishing",
+                          "type": "string"
+                        },
+                        {
+                          "const": "content-marketplace",
+                          "type": "string"
+                        }
+                      ]
+                    }
+                  },
+                  "enabledPluginIds": {
+                    "type": "array",
+                    "items": {
+                      "anyOf": [
+                        {
+                          "const": "competencies",
+                          "type": "string"
+                        },
+                        {
+                          "const": "phishing",
+                          "type": "string"
+                        },
+                        {
+                          "const": "content-marketplace",
+                          "type": "string"
+                        }
+                      ]
+                    }
+                  },
+                  "pluginIdsKeptOnlyByPlan": {
+                    "type": "array",
+                    "items": {
+                      "anyOf": [
+                        {
+                          "const": "competencies",
+                          "type": "string"
+                        },
+                        {
+                          "const": "phishing",
+                          "type": "string"
+                        },
+                        {
+                          "const": "content-marketplace",
+                          "type": "string"
+                        }
+                      ]
+                    }
+                  },
+                  "legalDocuments": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "anyOf": [
+                            {
+                              "const": "terms",
+                              "type": "string"
+                            },
+                            {
+                              "const": "data_processing",
+                              "type": "string"
+                            }
+                          ]
+                        },
+                        "version": {
+                          "type": "string"
+                        },
+                        "language": {
+                          "type": "string"
+                        },
+                        "url": {
+                          "pattern": "^https://",
+                          "type": "string"
+                        },
+                        "sha256": {
+                          "pattern": "^[a-f0-9]{64}$",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "kind",
+                        "version",
+                        "language",
+                        "url",
+                        "sha256"
+                      ]
+                    }
+                  },
+                  "activeUsersCount": {
+                    "minimum": 0,
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "account",
+                  "suggestedAccount",
+                  "subscription",
+                  "invitation",
+                  "invoicedUntil",
+                  "isActivating",
+                  "hasOpenCheckout",
+                  "availablePluginIds",
+                  "enabledPluginIds",
+                  "pluginIdsKeptOnlyByPlan",
+                  "legalDocuments",
+                  "activeUsersCount"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "OpenSubscriptionPaymentPageBody": {
+        "additionalProperties": false,
+        "type": "object",
+        "properties": {
+          "purpose": {
+            "anyOf": [
+              {
+                "const": "pay_overdue",
+                "type": "string"
+              },
+              {
+                "const": "change_payment_method",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        "required": [
+          "purpose"
+        ]
+      },
+      "OpenSubscriptionPaymentPageResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "url": {
+                "pattern": "^https://",
+                "type": "string"
+              }
+            },
+            "required": [
+              "url"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
       },
       "ListResponse": {
         "type": "object",

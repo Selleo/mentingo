@@ -9,6 +9,7 @@ export const SETTINGS_TABS = {
   PLATFORM_CUSTOMIZATION: "platformCustomization",
   FEATURES: "features",
   INTEGRATIONS: "integrations",
+  BILLING: "billing",
 } as const;
 
 export type SettingsTabValue = (typeof SETTINGS_TABS)[keyof typeof SETTINGS_TABS];

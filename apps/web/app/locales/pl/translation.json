@@ -3028,7 +3028,8 @@
         "managed_group_results": "wyniki zarządzanych grup",
         "phishing": "symulacje phishingu",
         "todo_task": "zadania",
-        "forum": "forum"
+        "forum": "forum",
+        "subscription": "subskrypcję"
       },
       "descriptions": {
         "phishing_manage": "Może tworzyć i zarządzać symulacjami phishingu.",
@@ -3135,7 +3136,8 @@
         "forum_post_create": "Może odpowiadać w tematach na forum.",
         "forum_post_delete": "Może usuwać dowolne posty na forum.",
         "forum_post_react": "Może reagować na posty na forum.",
-        "directory_sync_manage": "Konfiguracja synchronizacji katalogu Google Workspace."
+        "directory_sync_manage": "Konfiguracja synchronizacji katalogu Google Workspace.",
+        "subscription_manage": "Kupowanie subskrypcji Mentingo dla organizacji i zarządzanie nią."
       }
     },
     "dropdown": {
@@ -5799,7 +5801,8 @@
       "loginMethods": "Metody logowania",
       "platformCustomization": "Wygląd platformy",
       "features": "Funkcje",
-      "integrations": "Integracje"
+      "integrations": "Integracje",
+      "billing": "Płatności"
     },
     "breadcrumbs": {
       "settings": "Ustawienia"
@@ -7104,7 +7107,8 @@
       "mfaAlreadyEnabled": "Uwierzytelnianie dwuskładnikowe jest już włączone.",
       "mfaCodeAlreadyUsed": "Ten kod został już użyty. Poczekaj na nowy kod w aplikacji uwierzytelniającej i spróbuj ponownie.",
       "invalidMfaCode": "Wprowadź poprawny sześciocyfrowy kod uwierzytelniający.",
-      "invalidSettingsUpdate": "Tych ustawień bezpieczeństwa nie można tutaj zmienić."
+      "invalidSettingsUpdate": "Tych ustawień bezpieczeństwa nie można tutaj zmienić.",
+      "userLimitExceeded": "Twoja organizacja ma więcej użytkowników, niż pozwala jej plan, dlatego teraz mogą się logować tylko administratorzy. Twoje konto i postępy są bezpieczne. Skontaktuj się z administratorem."
     }
   },
   "sessionRevocation": {
@@ -7140,6 +7144,10 @@
   "tenantInactive": {
     "title": "Organizacja wyłączona",
     "description": "Ta przestrzeń jest obecnie nieaktywna. Jeśli uważasz, że to błąd, skontaktuj się z administratorem, aby przywrócić dostęp."
+  },
+  "signInRestricted": {
+    "title": "Teraz mogą się logować tylko administratorzy",
+    "action": "Zaloguj się jako administrator"
   },
   "integrationApiKey": {
     "title": "Klucze API integracji",
@@ -11611,6 +11619,239 @@
       "dialogTitle": "Twoje odznaki",
       "dialogDescription": "Zdobyte: {{earned}} z {{total}}. Odznaki przyznają się same, gdy spełnisz warunek.",
       "toEarn": "do zdobycia"
+    }
+  },
+  "tenantSubscription": {
+    "unavailable": {
+      "title": "Płatności są niedostępne"
+    },
+    "supportMode": {
+      "title": "Przeglądasz w trybie wsparcia"
+    },
+    "approval": {
+      "title": "Sprawdzamy Twoją firmę",
+      "description": "Przed pierwszą płatnością weryfikujemy każdą firmę i jej NIP. Cenę możesz zobaczyć już teraz poniżej. Zapłacisz tutaj, gdy zatwierdzimy dane."
+    },
+    "checkout": {
+      "activating": {
+        "title": "Płatność otrzymana, trwa aktywacja",
+        "description": "Ustawiamy miejsca i wtyczki. Zwykle trwa to mniej niż minutę."
+      },
+      "active": {
+        "title": "Subskrypcja jest aktywna",
+        "description": "Płatność została potwierdzona. Miejsca i wtyczki są gotowe."
+      },
+      "confirming": {
+        "title": "Potwierdzamy płatność",
+        "description": "Zwykle trwa to mniej niż minutę. Jeśli potrwa dłużej, nie płać ponownie. Skontaktuj się z nami, a to sprawdzimy."
+      },
+      "cancelled": {
+        "title": "Płatność nie została dokończona",
+        "description": "Strona płatności została opuszczona i nic nie pobraliśmy. Możesz zamówić ponownie poniżej."
+      },
+      "accepted": {
+        "title": "Płatności są ustawione",
+        "description": "Nic nie pobraliśmy. Pierwszą płatność pobierzemy {{date}}."
+      },
+      "changed": {
+        "title": "Zmiana została wprowadzona",
+        "description": "Płatność została potwierdzona, a dodane elementy są gotowe."
+      },
+      "failed": {
+        "title": "Płatność nie została dokończona",
+        "description": "Płatność się nie powiodła, więc nic się nie zmieniło. Możesz spróbować ponownie."
+      },
+      "underReview": {
+        "title": "Sprawdzamy Twoją płatność",
+        "description": "Płatność dotarła po zakończeniu okresu, którego dotyczyła, więc zmiana nie została wprowadzona. Zwrócimy ją lub zaliczymy. Nie płać ponownie."
+      },
+      "settled": {
+        "title": "Płatność została zwrócona lub zaliczona",
+        "description": "Zmiana nie została wprowadzona. Możesz zamówić ją ponownie."
+      }
+    },
+    "pastDue": {
+      "title": "Ostatnia płatność się nie powiodła",
+      "description": "Nie udało się pobrać opłaty za odnowienie. Zapłać do {{date}}, aby zachować dostęp.",
+      "descriptionWithoutDate": "Nie udało się pobrać opłaty za odnowienie. Zapłać, aby zachować dostęp.",
+      "pay": "Zapłać teraz"
+    },
+    "statuses": {
+      "active": "Aktywna",
+      "cancelling": "Kończy się po opłaconym okresie",
+      "past_due": "Płatność nieudana",
+      "ended": "Zakończona"
+    },
+    "intervals": {
+      "monthly": "Płatność co miesiąc",
+      "yearly": "Płatność co rok"
+    },
+    "plugins": {
+      "competencies": "Kompetencje",
+      "phishing": "Symulacje phishingu",
+      "content-marketplace": "Katalog kursów"
+    },
+    "company": {
+      "title": "Dane firmy",
+      "description": "Potrzebne do umowy i faktur. Sprawdzamy je przed pierwszą płatnością.",
+      "approvedDescription": "Te dane są zatwierdzone. Zmiana nazwy firmy, kraju lub numeru NIP wymaga ponownego sprawdzenia przed kolejnym zakupem.",
+      "companyName": "Nazwa firmy",
+      "taxId": "NIP lub numer VAT UE",
+      "country": "Kraj",
+      "countryPlaceholder": "Wybierz kraj",
+      "countryHelp": "Firma jest zarejestrowana poza UE? Skontaktuj się z nami.",
+      "address": "Adres firmy",
+      "billingEmail": "E-mail do płatności",
+      "billingEmailHelp": "Tu wysyłamy wiadomości o płatnościach i linki do przywrócenia dostępu.",
+      "language": "Język rozliczeń",
+      "saved": "Dane firmy zapisane.",
+      "validation": {
+        "required": "Uzupełnij to pole.",
+        "tooLong": "Tekst jest za długi.",
+        "email": "Podaj poprawny adres e-mail."
+      }
+    },
+    "plan": {
+      "title": "Wybierz plan",
+      "description": "Cena zależy od liczby miejsc. Dokładną kwotę zobaczysz przed zamówieniem.",
+      "seats": "Liczba miejsc",
+      "seatsHelp": "Aktywni użytkownicy: {{users}}. Potrzebujesz co najmniej tylu miejsc.",
+      "interval": "Płatność",
+      "plugins": "Wtyczki",
+      "showPrice": "Pokaż cenę",
+      "pluginOn": "Włączona",
+      "pluginNotSetUp": "Skontaktuj się z nami, aby ją skonfigurować.",
+      "pluginEndsOn": "Zostanie wyłączona {{date}}, jeśli jej nie dodasz.",
+      "pluginEndsWithPurchase": "Zostanie wyłączona po opłaceniu planu, jeśli jej nie dodasz."
+    },
+    "summary": {
+      "title": "Twoje zamówienie",
+      "noPrice": "Nie udało się pokazać ceny",
+      "changePlan": "Zmień",
+      "platform": "Mentingo, liczba miejsc: {{seats}}",
+      "net": "Netto",
+      "vat": "VAT ({{rate}})",
+      "gross": "Do zapłaty teraz",
+      "cancellation": "Możesz anulować w każdej chwili w tych ustawieniach. Dostęp trwa do końca opłaconego okresu.",
+      "noRefunds": "Płatności nie podlegają zwrotowi, chyba że wymaga tego prawo.",
+      "orderAndPay": "Zamawiam i płacę",
+      "renewal": {
+        "monthly": "Odnawia się automatycznie co miesiąc za {{amount}}, następnym razem {{date}}.",
+        "yearly": "Odnawia się automatycznie co rok za {{amount}}, następnym razem {{date}}."
+      }
+    },
+    "confirmation": {
+      "accept": "Akceptuję:",
+      "soleTrader": "Prowadzę jednoosobową działalność gospodarczą.",
+      "earlyStart": "Proszę o natychmiastowe rozpoczęcie świadczenia usługi. Wiem, że jeśli mam prawo odstąpić od umowy i z niego skorzystam, zapłacę za czas świadczenia usługi.",
+      "professionalPurchase": "Ten zakup ma dla mnie charakter zawodowy (opcjonalnie).",
+      "documents": {
+        "terms": "Regulamin",
+        "data_processing": "Umowa powierzenia przetwarzania danych"
+      }
+    },
+    "details": {
+      "title": "Twoja subskrypcja",
+      "description": "Zmień plan lub kartę albo anuluj w dowolnej chwili.",
+      "noPlugins": "Brak",
+      "renewsOn": "Odnawia się",
+      "endsOn": "Dostęp kończy się",
+      "renewalPrice": "Kwota odnowienia",
+      "resumed": "Subskrypcja znów będzie się odnawiać.",
+      "cancel": "Anuluj subskrypcję",
+      "changeCard": "Zmień kartę",
+      "changePlan": "Zmień plan",
+      "resume": "Zachowaj subskrypcję",
+      "firstPaymentOn": "Pierwsza płatność",
+      "firstPaymentAmount": "Kwota pierwszej płatności",
+      "free": "Bezpłatnie",
+      "freeEnding": "Wkrótce się kończy"
+    },
+    "errors": {
+      "unavailable": "Nie można teraz połączyć się z płatnościami. Spróbuj ponownie za chwilę.",
+      "supportModeBlocked": "W trybie wsparcia możesz tylko przeglądać płatności. Zmian i zakupów dokonuje administrator firmy.",
+      "purchasesUnavailable": "W tej chwili nie można tu nic kupić. Skontaktuj się z nami.",
+      "invalidDetails": "Sprawdź dane i spróbuj ponownie.",
+      "accountRequired": "Zapisz dane firmy przed złożeniem zamówienia.",
+      "accountLocked": "Nie można zmienić kraju, gdy trwa subskrypcja lub płatność.",
+      "accountLockedByPayment": "Nie można zmienić nazwy firmy ani numeru NIP w trakcie płatności.",
+      "alreadySubscribed": "Twoja organizacja ma już subskrypcję.",
+      "approvalRequired": "Musimy zatwierdzić Twoją firmę, zanim zapłacisz.",
+      "checkoutBeingPrepared": "Trwa przygotowywanie innego zakupu. Spróbuj ponownie za chwilę.",
+      "countryNotSupported": "Firmy spoza UE nie mogą jeszcze płacić online. Skontaktuj się z nami.",
+      "invalidPolishTaxId": "Podaj poprawny NIP.",
+      "legalDocumentsChanged": "Dokumenty się zmieniły. Przeczytaj i zaakceptuj aktualne wersje.",
+      "paymentBeingConfirmed": "Płatność jest już potwierdzana. Nie płać ponownie.",
+      "phishingNotSetUp": "Symulacje phishingu trzeba skonfigurować przed zakupem. Skontaktuj się z nami.",
+      "priceChanged": "Cena się zmieniła. Sprawdź nowe podsumowanie.",
+      "seatsBelowUsers": "Wybierz co najmniej tyle miejsc, ilu masz aktywnych użytkowników, lub najpierw zarchiwizuj część z nich.",
+      "seatsNeedQuote": "Taka liczba miejsc wymaga indywidualnej wyceny. Skontaktuj się z nami.",
+      "usersUnknown": "Nie udało się sprawdzić liczby aktywnych użytkowników. Spróbuj ponownie za chwilę.",
+      "changesUnavailable": "Tej subskrypcji nie można tu zmienić. Skontaktuj się z nami, aby ją zmienić.",
+      "noSubscription": "Twoja organizacja nie ma aktywnej subskrypcji.",
+      "nothingOverdue": "Nie ma zaległej płatności.",
+      "nothingToChange": "To już jest Twój plan. Wybierz coś innego, aby go zmienić.",
+      "payOverdueFirst": "Opłać zaległe odnowienie, zanim zmienisz plan.",
+      "renewalInProgress": "Subskrypcja właśnie się odnawia. Spróbuj ponownie za jakiś czas.",
+      "resumeFirst": "Cofnij anulowanie, zanim zmienisz plan.",
+      "invitationChanged": "Ta oferta się zmieniła lub nie jest już dostępna. Sprawdź aktualną.",
+      "cancellationChanged": "Skutek anulowania zmienił się od otwarcia tej strony. Sprawdź go i potwierdź ponownie.",
+      "invoicedPeriodRunning": "Twoja organizacja zapłaciła już fakturą za bieżący okres. Zakup online będzie możliwy po jego zakończeniu.",
+      "orderNotFound": "Nie znaleziono tego zamówienia."
+    },
+    "change": {
+      "title": "Zmień plan",
+      "description": "Za dodatkowe miejsca płacisz teraz. Nowe wtyczki mogą działać od razu albo od najbliższej płatności. Mniej miejsc, usunięte wtyczki i inna częstotliwość płatności obowiązują od następnego odnowienia.",
+      "summaryTitle": "Twoja zmiana",
+      "summaryDescription": "Sprawdź, ile płacisz teraz i na jakich warunkach odnowi się subskrypcja.",
+      "notPossible": "Ta zmiana nie jest możliwa",
+      "now": "Teraz",
+      "nothingNow": "Teraz nic się nie zmienia i nic nie płacisz.",
+      "proration": "Płacisz tylko za czas pozostały do {{date}}.",
+      "freeUntilRenewal": "Do {{date}} jest to bezpłatne.",
+      "fromRenewal": "Od {{date}}",
+      "withVat": "{{amount}} z VAT",
+      "confirm": "Potwierdź zmianę",
+      "saved": "Zmiana została zapisana.",
+      "descriptionBeforeFirstPayment": "Zmiany zaczną obowiązywać od pierwszej płatności. Od razu mogą działać tylko nowe wtyczki, jeśli zapłacisz za czas do tego dnia."
+    },
+    "cancellation": {
+      "title": "Anuluj subskrypcję",
+      "keep": "Zachowaj subskrypcję",
+      "confirm": "Anuluj subskrypcję",
+      "accessUntil": "Subskrypcja się nie odnowi. Wszyscy zachowają dostęp do {{date}}.",
+      "resumable": "Do tego czasu możesz cofnąć anulowanie.",
+      "overdue": "Odnowienie nie zostało opłacone, więc subskrypcja i dostęp wszystkich użytkowników skończą się natychmiast. Nieopłacone odnowienie zostanie anulowane i nie pobierzemy za nie opłaty.",
+      "dataKept": "Po zakończeniu dostępu przywróci go nowy zakup, chyba że dane organizacji zostały już usunięte.",
+      "saved": "Subskrypcja została anulowana."
+    },
+    "scheduledChange": {
+      "title": "Zmiana od {{date}}",
+      "description": "Liczba miejsc: {{seats}}. Wtyczki: {{plugins}}. {{interval}}.",
+      "withdraw": "Cofnij tę zmianę"
+    },
+    "invitation": {
+      "title": "Twoja oferta",
+      "firstPayment": "Pierwsza płatność {{date}}",
+      "accept": "Akceptuję i dodaję kartę",
+      "description": "Teraz nic nie pobieramy. Pierwszą płatność pobierzemy {{date}}, gdy skończy się obecny okres. Do tego czasu miejsca i wtyczki się nie zmienią."
+    },
+    "beforeFirstPayment": {
+      "title": "Twój plan jeszcze się nie zaczął",
+      "description": "Obecne miejsca i wtyczki pozostają do {{date}}. Wtedy zaczyna się ten plan i jego płatności.",
+      "pluginsEnding": "Te wtyczki są teraz włączone, ale nie ma ich w tym planie: {{plugins}}. Zostaną wyłączone {{date}}, jeśli ich nie dodasz.",
+      "pluginsEndingTitle": "Część wtyczek zostanie wyłączona"
+    },
+    "pluginStart": {
+      "title": "Kiedy włączyć nowe wtyczki?",
+      "now": "Od razu",
+      "now_description": "Płacisz teraz za czas do {{date}}.",
+      "next_payment": "Od najbliższej płatności, {{date}}",
+      "next_payment_description": "Teraz nic za nie nie płacisz."
+    },
+    "invoicedPeriod": {
+      "title": "Okres opłacony fakturą",
+      "description": "Twoja organizacja zapłaciła już za bieżący okres. Zakup online będzie możliwy od {{date}}."
     }
   },
   "pageDescriptions": {

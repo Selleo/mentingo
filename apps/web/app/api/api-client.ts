@@ -5,6 +5,7 @@ import {
   isExpiredMfaChallenge,
   redirectToLoginAfterMfaExpiry,
   redirectToMfaVerification,
+  redirectToSignInRestrictedPage,
   redirectToTenantInactivePage,
   showMissingPermissionToast,
   translateRateLimitMessage,
@@ -44,6 +45,12 @@ ApiClient.instance.interceptors.response.use(
 
     if (hasApiErrorMessage(error, 403, API_ERROR_MESSAGE_KEYS.TENANT_INACTIVE)) {
       redirectToTenantInactivePage();
+    }
+
+    if (hasApiErrorMessage(error, 403, API_ERROR_MESSAGE_KEYS.USER_LIMIT_EXCEEDED)) {
+      redirectToSignInRestrictedPage();
+
+      return Promise.reject(error);
     }
 
     if (hasApiErrorMessage(error, 403, API_ERROR_MESSAGE_KEYS.MFA_REQUIRED)) {

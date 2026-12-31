@@ -25,6 +25,7 @@ The workflow starts in Tenant Administration. A managing admin selects a tenant,
 - Exit support mode and return to the original managing tenant.
 - Hide super-admin navigation while inside the target tenant.
 - Hide account settings and profile access while acting in support mode.
+- Show the tenant's billing as read-only, so support staff cannot change company details, place an order, or change or cancel the subscription for a customer.
 - Prevent support sessions into the current tenant or inactive tenants.
 - Expire and revoke support sessions after the allowed lifetime.
 

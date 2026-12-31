@@ -13,6 +13,7 @@ import { useTourSetup } from "../../Onboarding/hooks/useTourSetup";
 import { studentSettingsSteps } from "../../Onboarding/routes/student";
 
 import { SettingsNavigationTabs } from "./components/SettingsNavigationTabs";
+import { useBillingTab } from "./hooks/useBillingTab";
 import { useSettingsTabs } from "./hooks/useSettingsTabs";
 
 import type { MetaFunction } from "@remix-run/react";
@@ -23,7 +24,9 @@ export default function SettingsPage() {
   const { t } = useTranslation();
   const { permissions } = usePermissions();
   const { data: user } = useCurrentUser();
-  const { tabs, isLoading } = useSettingsTabs();
+  const { tabs, isLoading: isLoadingTabs } = useSettingsTabs();
+  const { billingTabs, isLoading: isLoadingBilling } = useBillingTab();
+  const isLoading = isLoadingTabs || isLoadingBilling;
 
   const canUpdateLearningProgress = hasPermission(
     permissions,
@@ -51,7 +54,7 @@ export default function SettingsPage() {
           <Loader />
         </div>
       ) : (
-        <SettingsNavigationTabs tabs={tabs} />
+        <SettingsNavigationTabs tabs={[...tabs, ...billingTabs]} />
       )}
     </PageWrapper>
   );

@@ -153,6 +153,7 @@ export class IntegrationRepository {
         accessEndedPageUrl: tenants.accessEndedPageUrl,
         maxUsers: tenants.maxUsers,
         maxUsersOverflowPercentage: tenants.maxUsersOverflowPercentage,
+        userLimitEnforcedFrom: tenants.userLimitEnforcedFrom,
       })
       .from(tenants)
       .orderBy(tenants.name);
@@ -187,6 +188,7 @@ export class IntegrationRepository {
         accessEndedPageUrl: tenants.accessEndedPageUrl,
         maxUsers: tenants.maxUsers,
         maxUsersOverflowPercentage: tenants.maxUsersOverflowPercentage,
+        userLimitEnforcedFrom: tenants.userLimitEnforcedFrom,
         isManaging: tenants.isManaging,
       })
       .from(tenants)

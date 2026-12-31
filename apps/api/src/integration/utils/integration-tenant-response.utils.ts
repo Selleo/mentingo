@@ -1,8 +1,11 @@
-export function withIsoAccessEndsAt<Tenant extends { accessEndsAt: string | null }>(
-  tenant: Tenant,
-): Tenant {
+type TenantDates = { accessEndsAt: string | null; userLimitEnforcedFrom: string | null };
+
+export function withIsoDates<Tenant extends TenantDates>(tenant: Tenant): Tenant {
   return {
     ...tenant,
-    accessEndsAt: tenant.accessEndsAt && new Date(tenant.accessEndsAt).toISOString(),
+    accessEndsAt: toIso(tenant.accessEndsAt),
+    userLimitEnforcedFrom: toIso(tenant.userLimitEnforcedFrom),
   };
 }
+
+const toIso = (instant: string | null) => instant && new Date(instant).toISOString();

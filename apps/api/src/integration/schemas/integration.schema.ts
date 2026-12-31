@@ -12,6 +12,7 @@ import {
   tenantMaxUsersOverflowPercentageSchema,
   tenantMaxUsersSchema,
   tenantResponseSchema,
+  tenantUserLimitEnforcedFromSchema,
   updateTenantSchema,
 } from "src/super-admin/schemas/tenant.schema";
 
@@ -39,6 +40,7 @@ export const integrationTenantSchema = Type.Object({
   accessEndedPageUrl: tenantAccessEndedPageUrlSchema,
   maxUsers: tenantMaxUsersSchema,
   maxUsersOverflowPercentage: tenantMaxUsersOverflowPercentageSchema,
+  userLimitEnforcedFrom: tenantUserLimitEnforcedFromSchema,
 });
 
 export const integrationTenantsSchema = Type.Array(integrationTenantSchema);

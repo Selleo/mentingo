@@ -471,12 +471,16 @@ export class AuthService {
   /**
    * Issues session tokens with the user's current permissions, or a short-lived MFA challenge
    * when the user's MFA policy requires verification that this session has not completed yet.
+   * Refuses users kept out by the tenant's user limit, so every way of signing in is covered.
    */
   public async getTokens(
     user: Pick<TokenUser, "id" | "email" | "tenantId">,
     authContext: AuthContext = {},
   ) {
     const { id: userId, email, tenantId } = user;
+
+    await this.sessionService.assertUserLimitAllowsAccess({ tenantId, userId });
+
     const policy = await this.sessionService.getUserMfaPolicy(tenantId, userId);
 
     if (policy.required && !authContext.mfaVerified) {
