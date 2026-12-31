@@ -17,37 +17,15 @@ export function projectDraft(items: LiveCreatorItem[], edits: DraftEdit[]) {
   return [...projection.values()];
 }
 
-/** Only dependent operations are excluded; shared prerequisites remain selectable. */
-export function excludedOperations(items: LiveCreatorItem[], skipped: readonly string[]) {
-  const excluded = new Set(skipped);
-  const headerId = items.find((item) => item.kind === "automation")?.id;
-  const dependencies = new Map(
-    items.map((item) => {
-      const ids = new Set(item.dependencies ?? []);
-      const value = item.value;
-      if (item.kind === "competency" && typeof value.categoryId === "string")
-        ids.add(value.categoryId);
-      if (item.kind === "profile" && Array.isArray(value.requirements)) {
-        for (const row of value.requirements)
-          if (typeof row?.competencyId === "string") ids.add(row.competencyId);
-      }
-      if (item.kind === "step") {
-        if (headerId) ids.add(headerId);
-        if (typeof value.parentId === "string") ids.add(value.parentId);
-        const config = value.config as { template?: { id?: string } } | null;
-        if (typeof config?.template?.id === "string") ids.add(config.template.id);
-      }
-      return [item.id, [...ids]] as const;
-    }),
-  );
-  let count;
-  do {
-    count = excluded.size;
-    for (const item of items) {
-      if (dependencies.get(item.id)?.some((id) => excluded.has(id))) excluded.add(item.id);
-    }
-  } while (count !== excluded.size);
-  return excluded;
+/** What to apply: the changes, with the unchanged draft items they are built on. */
+export function operationsToApply(changes: LiveCreatorItem[], items: LiveCreatorItem[]) {
+  const drafted = new Map(items.map((item) => [item.id, item]));
+  const ids = new Set(changes.map(({ id }) => id));
+  // A set also visits what is added to it on the way.
+  for (const id of ids)
+    for (const dependency of drafted.get(id)?.dependencies ?? [])
+      if (drafted.has(dependency)) ids.add(dependency);
+  return [...ids];
 }
 
 export function changedItemId(previous: LiveCreatorItem[], next: LiveCreatorItem[]) {
@@ -71,6 +49,10 @@ export function replayCreatorEvents(
       next = {
         ...next,
         items: projectDraft(next.items, [{ items: [event.item] }]),
+        // The next full snapshot settles this list, also when AI restores the saved value.
+        changedItemIds: next.changedItemIds && [
+          ...new Set([...next.changedItemIds, event.item.id]),
+        ],
         activeField: { itemId: event.item.id, path: event.fieldPath ?? [] },
         sequence: event.sequence,
         revision: event.revision,

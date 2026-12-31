@@ -1,36 +1,32 @@
-import { useLocation, useNavigate, useParams } from "@remix-run/react";
+import { useLocation, useParams, useSearchParams } from "@remix-run/react";
 import { useIsMutating } from "@tanstack/react-query";
 import { isAxiosError } from "axios";
-import { ArrowLeft, CircleAlert, RotateCcw } from "lucide-react";
+import { CircleAlert, RotateCcw, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import { useApplyLiveCreator } from "~/api/mutations/liveCreators/useApplyLiveCreator";
 import { useCreatorCommand } from "~/api/mutations/liveCreators/useCreatorCommand";
-import { usePreviewLiveCreator } from "~/api/mutations/liveCreators/usePreviewLiveCreator";
 import { sourcesKey } from "~/api/queries/liveCreators/keys";
 import { useCreatorSources } from "~/api/queries/liveCreators/useCreatorSources";
-import { useCompetencyOptions } from "~/api/queries/useCompetencyOptions";
 import { getTranslatedApiErrorMessage } from "~/api/utils/getTranslatedApiErrorMessage";
 import { Button } from "~/components/ui/button";
-import { PersonMessageText } from "~/modules/AiPeople/PersonMessageText";
-import { AuthoringAssistantMessages } from "~/modules/CourseAuthoring/components/AuthoringAssistantMessages";
-import { CourseGenerationInteraction } from "~/modules/CourseAuthoring/components/CourseGenerationInteraction";
-import ChatMessage from "~/modules/Courses/Lesson/AiMentorLesson/components/ChatMessage";
-import { useLanguageStore } from "~/modules/Dashboard/Settings/Language/LanguageStore";
 
 import { CreatorComposer } from "./CreatorComposer";
-import { CreatorDrawer } from "./CreatorDrawer";
-import { CreatorHandoffHistory } from "./CreatorHandoffHistory";
+import { CreatorConversation } from "./CreatorConversation";
 import { creatorItemLabel } from "./creatorItemPresentation";
-import { CreatorReview } from "./CreatorReview";
-import { CreatorSessionAction } from "./CreatorSessionAction";
+import { CreatorPanel } from "./CreatorPanel";
+import { CreatorStarters } from "./CreatorStarters";
 import { CreatorThreadBrowser } from "./CreatorThreadBrowser";
+import { useCreatorView } from "./creatorViewContext";
 import { useLiveCreator } from "./liveCreatorContext";
 
+import type { CreatorSubject } from "./creatorViewContext";
 import type { LiveCreatorSnapshot } from "./liveCreator.types";
 
-export function CreatorControls() {
+/** What the button that opened the conversation passes to it. */
+type CreatorEntryState = { firstRequest?: { about: CreatorSubject; text: string } };
+
+export function CreatorControls({ onClose }: { onClose?: () => void }) {
   const session = useLiveCreator();
   if (!session) return null;
   return (
@@ -38,6 +34,7 @@ export function CreatorControls() {
       snapshot={session.snapshot}
       editing={session.editing}
       editFailed={session.editFailed}
+      onClose={onClose}
     />
   );
 }
@@ -46,73 +43,59 @@ function SessionControls({
   snapshot,
   editing,
   editFailed,
+  onClose,
 }: {
   snapshot: LiveCreatorSnapshot;
   editing: boolean;
   editFailed: boolean;
+  onClose?: () => void;
 }) {
   const { t } = useTranslation();
-  const navigate = useNavigate();
   const location = useLocation();
   const { domain, sessionId, revision } = snapshot;
   const title = t(`liveCreator.workspace.${domain}`);
   const { id: targetId } = useParams();
-  const changedIds = snapshot.changedItemIds && new Set(snapshot.changedItemIds);
-  const changes = changedIds
-    ? snapshot.items.filter((item) => changedIds.has(item.id))
-    : snapshot.items;
   const initialFiles = location.state?.sourceFocus === true;
+  const [firstRequest, setFirstRequest] = useState<CreatorEntryState["firstRequest"]>(() =>
+    snapshot.turns.length ? undefined : location.state?.firstRequest,
+  );
+  const hasEntryState = initialFiles || Boolean(location.state?.firstRequest);
   const lastTurn = snapshot.turns.at(-1);
   const replyId = lastTurn?.role === "assistant" ? lastTurn.id : undefined;
-  const needsReply = Boolean(replyId && lastTurn?.kind === "question");
-  const [lastReplyId, setLastReplyId] = useState(replyId);
-  const [open, setOpen] = useState(
-    location.state?.resumeCreator === true ||
-      needsReply ||
-      initialFiles ||
-      (!snapshot.turns.length && snapshot.status !== "generating") ||
-      snapshot.status === "failed",
-  );
+  const needsReply =
+    snapshot.status !== "generating" && Boolean(replyId && lastTurn?.kind === "question");
+  const { subject, askAbout, suggestion, request: elementRequest, originals } = useCreatorView();
+  const [, setSearchParams] = useSearchParams();
   const [toolsOpen, setToolsOpen] = useState(initialFiles);
   useEffect(() => {
-    if (!initialFiles) return;
+    if (!hasEntryState) return;
     const entry = window.history.state;
-    if (entry?.key !== location.key || entry.usr?.sourceFocus !== true) return;
-    // Keep the mounted drawer and its focus. A router navigation revalidates the private session.
+    if (entry?.key !== location.key || !entry.usr) return;
+    // A reload must not repeat what the entry asked for. A router navigation would remount the panel.
     const state = { ...entry.usr };
     delete state.sourceFocus;
+    delete state.firstRequest;
     window.history.replaceState({ ...entry, usr: state }, "");
-  }, [initialFiles, location.key]);
-  const [reviewOpen, setReviewOpen] = useState(false);
+  }, [hasEntryState, location.key]);
   const [text, setText] = useState(() => (snapshot.turns.length ? "" : snapshot.brief));
   const [research, setResearch] = useState(false);
   const [error, setError] = useState("");
   const [retryingStop, setRetryingStop] = useState(false);
-  const [reviewBusy, setReviewBusy] = useState(false);
-  const [lastStatus, setLastStatus] = useState(snapshot.status);
-  if (replyId !== lastReplyId) {
-    setLastReplyId(replyId);
-    if (replyId && (!open || needsReply)) {
-      setOpen(true);
-      setReviewOpen(false);
-    }
-  }
-  if (lastStatus !== snapshot.status) {
-    setLastStatus(snapshot.status);
-    if (snapshot.status === "failed") {
-      setOpen(true);
-      setReviewOpen(false);
-    }
-  }
-  const language = useLanguageStore((state) => state.language);
-  const options = useCompetencyOptions({ language }, domain === "competencies");
+  const failed = snapshot.status === "failed";
+  const composerArea = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!subject) return;
+    composerArea.current?.querySelector("textarea")?.focus();
+  }, [subject]);
+  useEffect(() => {
+    if (!suggestion) return;
+    setText((draft) => [draft.trim(), suggestion.text].filter(Boolean).join("\n\n"));
+  }, [suggestion]);
   const files = useCreatorSources(snapshot);
   const { mutate: send, isPending: sending } = useCreatorCommand(domain, sessionId);
-  const { mutateAsync: preview } = usePreviewLiveCreator(domain, sessionId);
-  const { mutateAsync: apply } = useApplyLiveCreator(domain, sessionId);
   const changingSources = useIsMutating({ mutationKey: sourcesKey(domain, sessionId) });
   const working = snapshot.status === "generating";
-  const busy = editing || reviewBusy || sending || !!changingSources || working;
+  const busy = editing || sending || !!changingSources || working;
   const mappingRequired = !!files.data?.some((file) => file.status === "mapping_required");
   const sourceBlocked = files.isPending || files.isError || mappingRequired;
   const pendingRequest = useRef<{
@@ -125,9 +108,14 @@ function SessionControls({
     getTranslatedApiErrorMessage(cause, t, t("liveCreator.failed"), {
       allowUntranslatedMessage: false,
     });
-  function generate(instruction: string) {
-    const prompt = instruction.trim();
-    if (busy || sourceBlocked || !prompt) return;
+  /** Sends the composer's text, or a request made on one element, which leaves that text alone. */
+  function generate(instruction: string, element?: CreatorSubject) {
+    const wording = instruction.trim();
+    if (busy || sourceBlocked || !wording) return;
+    const about = element ?? subject;
+    const prompt = about
+      ? t("liveCreator.ask.instruction", { name: about.label, instruction: wording })
+      : wording;
 
     // Reuse a command id after a transport error. A new accepted turn always gets a new id.
     const previous = pendingRequest.current;
@@ -150,74 +138,70 @@ function SessionControls({
       {
         onSuccess: () => {
           pendingRequest.current = undefined;
-          setText("");
+          if (!element) {
+            setText("");
+            askAbout(undefined);
+          }
           setToolsOpen(false);
-          setReviewOpen(false);
-          setOpen(false);
         },
         onError: (cause) => {
           if (isAxiosError(cause) && cause.response) pendingRequest.current = undefined;
           setError(messageFor(cause));
+          if (element) placeInComposer(element, wording);
         },
       },
     );
   }
+  /** Keeps a request that could not be sent, ready to send again. */
+  function placeInComposer(element: CreatorSubject, wording: string) {
+    setText((draft) => [draft.trim(), wording].filter(Boolean).join("\n\n"));
+    askAbout(element);
+  }
+  const lastElementRequest = useRef(elementRequest?.nonce);
+  useEffect(() => {
+    if (!elementRequest || lastElementRequest.current === elementRequest.nonce) return;
+    lastElementRequest.current = elementRequest.nonce;
+    if (busy || sourceBlocked) placeInComposer(elementRequest.about, elementRequest.text);
+    else generate(elementRequest.text, elementRequest.about);
+    // Runs once for each request made in the draft.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [elementRequest]);
+  const canSendFirst = Boolean(firstRequest) && !busy && !files.isPending;
+  const sentFirst = useRef(false);
+  useEffect(() => {
+    if (!firstRequest || !canSendFirst || sentFirst.current) return;
+    sentFirst.current = true;
+    if (sourceBlocked) placeInComposer(firstRequest.about, firstRequest.text);
+    else generate(firstRequest.text, firstRequest.about);
+    setFirstRequest(undefined);
+    // Sends the request that opened this conversation, once.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [canSendFirst]);
   function takeControl() {
     setError("");
     send(
       { commandId: crypto.randomUUID(), expectedRevision: revision, type: "stop" },
       {
-        onSuccess: () => {
-          setOpen(false);
-          setReviewOpen(false);
-        },
         onError: (cause) => {
           setError(messageFor(cause));
           setRetryingStop(true);
-          setOpen(true);
         },
       },
     );
   }
-  async function reviewAction<Result>(action: () => Promise<Result>) {
-    setError("");
-    setReviewBusy(true);
-    try {
-      return await action();
-    } catch (cause) {
-      setError(messageFor(cause));
-      throw cause;
-    } finally {
-      setReviewBusy(false);
-    }
-  }
-  const showReview = () => {
-    setError("");
-    setToolsOpen(false);
-    setRetryingStop(false);
-    setReviewOpen(true);
-    setOpen(true);
+  const pickStarter = (instruction: string) => {
+    setText(instruction);
+    composerArea.current?.querySelector("textarea")?.focus();
   };
   const latestUser = [...snapshot.turns].reverse().find((turn) => turn.role === "user");
-  const generationError = (turn: LiveCreatorSnapshot["turns"][number]) =>
-    turn.role === "assistant" &&
-    ["creator_generation_failed", "creator_worker_interrupted"].includes(turn.text);
   let status: string | undefined;
-  if (editing) status = t("liveCreator.draftSaving");
   if (working) {
     const currentItem = snapshot.items.find((item) => item.id === snapshot.activeField?.itemId);
     status = currentItem
-      ? creatorItemLabel(currentItem, t)
+      ? t("liveCreator.bar.writing", { name: creatorItemLabel(currentItem, t) })
       : t("courseAuthoring.conversation.working");
   }
-  if (needsReply && !working) status = t("liveCreator.replyNeeded");
-  if (editFailed) status = t("liveCreator.draftSaveFailed");
-  const onOpenChange = (opened: boolean) => {
-    setOpen(opened);
-    if (!opened) setToolsOpen(false);
-    if (opened) setReviewOpen(false);
-  };
-  const showError = error || snapshot.status === "failed";
+  const showError = error || failed;
   const notice = showError && (
     <div
       role="alert"
@@ -226,7 +210,7 @@ function SessionControls({
       <CircleAlert className="mt-0.5 size-4 shrink-0" />
       <div>
         <p>{error || t("liveCreator.workspace.turnFailed")}</p>
-        {!reviewOpen && (!retryingStop || working) && (
+        {(!retryingStop || working) && (
           <Button
             variant="ghost"
             size="sm"
@@ -248,168 +232,82 @@ function SessionControls({
     </div>
   );
   const hasWork =
+    Boolean(firstRequest) ||
+    sending ||
     Boolean(snapshot.handoffHistory?.length) ||
     snapshot.turns.length > 0 ||
     snapshot.items.length > 0;
-  const renderComposer = (compact: boolean) => (
-    <CreatorComposer
-      compact={compact}
-      snapshot={snapshot}
-      text={text}
-      setText={setText}
-      onSubmit={() => generate(text)}
-      onStopGeneration={!sending && !editing ? takeControl : undefined}
-      busy={busy}
-      sending={sending}
-      sourceBlocked={sourceBlocked}
-      status={working ? undefined : status}
-      toolsOpen={toolsOpen}
-      setToolsOpen={setToolsOpen}
-      research={research}
-      setResearch={setResearch}
-    />
-  );
+  const editsExisting = Boolean(targetId && targetId !== "new") || originals.size > 0;
+  const close = () =>
+    setSearchParams(
+      (current) => {
+        const next = new URLSearchParams(current);
+        next.delete("creatorSessionId");
+        return next;
+      },
+      { preventScrollReset: true },
+    );
   return (
-    <CreatorDrawer
+    <CreatorPanel
+      snapshot={snapshot}
+      editing={editing}
       title={title}
-      history={
+      status={status}
+      problem={editFailed ? t("liveCreator.draftSaveFailed") : undefined}
+      needsReply={needsReply}
+      onClose={onClose ?? close}
+      threads={
+        <CreatorThreadBrowser
+          domain={domain}
+          sessionId={sessionId}
+          targetId={targetId === "new" ? undefined : targetId}
+          title={title}
+        />
+      }
+      conversation={
         <>
-          <CreatorThreadBrowser
-            domain={domain}
-            sessionId={sessionId}
-            targetId={targetId === "new" ? undefined : targetId}
-            title={title}
-          />
-          {!reviewOpen && !working && changes.length > 0 && (
-            <CreatorSessionAction count={changes.length} onReview={showReview} />
+          {!hasWork && (
+            <CreatorStarters domain={domain} editing={editsExisting} onPick={pickStarter} />
           )}
+          <CreatorConversation snapshot={snapshot} title={title} notice={notice} />
         </>
       }
-      composer={renderComposer(true)}
-      status={status}
-      working={working}
-      open={open}
-      count={changes.length}
-      onOpenChange={onOpenChange}
-      onReview={showReview}
-    >
-      {reviewOpen ? (
-        <section
-          data-testid="live-creator-review"
-          className="mx-auto flex h-full max-w-3xl flex-col px-4 py-3 md:px-6"
-        >
-          <div className="mb-2 flex items-center gap-2">
-            <Button
-              variant="ghost"
-              size="icon"
-              aria-label={t("liveCreator.conversation")}
-              onClick={() => setReviewOpen(false)}
-            >
-              <ArrowLeft className="size-4" />
-            </Button>
-            <h2 className="text-lg font-semibold">{t("courseAuthoring.changeSet.heading")}</h2>
-          </div>
-          <div className="min-h-0 flex-1 space-y-3 overflow-auto pb-5">
-            {notice}
-            <CreatorReview
-              key={revision}
-              labelForVerifier={(id) =>
-                options.data?.people.find((person) => person.id === id)?.name ?? id
-              }
-              onRevise={(instruction) => {
-                setText((draft) => [draft.trim(), instruction].filter(Boolean).join("\n\n"));
-                setReviewOpen(false);
-              }}
-              items={changes}
-              pending={busy}
-              preview={(operationIds) =>
-                reviewAction(() => preview({ expectedRevision: revision, operationIds }))
-              }
-              apply={(input) =>
-                reviewAction(async () => {
-                  const result = await apply({ ...input, expectedRevision: revision });
-                  navigate(
-                    domain === "competencies"
-                      ? "/competencies?tab=setup&section=competencies"
-                      : "/admin/automations/" + (result.targetId ?? ""),
-                    { replace: true },
-                  );
-                })
-              }
-            />
-          </div>
-        </section>
-      ) : (
-        <div
-          data-testid="live-creator-conversation"
-          className="flex h-full min-h-0 flex-col px-4 pb-3 pt-1 md:px-6"
-        >
-          <CourseGenerationInteraction
-            fileHint={t("liveCreator.fileHint")}
-            hasExistingContent={false}
-            hasWork={hasWork}
-            activity={null}
-            welcome={
-              <div className="pb-2 pt-5">
-                <h2 className="text-2xl font-semibold tracking-tight text-neutral-950">
-                  {t(`liveCreator.workspace.${domain}Welcome`)}
-                </h2>
-                <p className="mt-2 text-sm leading-6 text-neutral-600">
-                  {t(`liveCreator.workspace.${domain}Hint`)}
-                </p>
-              </div>
-            }
-            history={
-              <div className="space-y-4 pt-3">
-                <CreatorHandoffHistory history={snapshot.handoffHistory} />
-                {snapshot.turns
-                  .filter(
-                    (turn) =>
-                      !(
-                        snapshot.status === "failed" &&
-                        generationError(turn) &&
-                        turn.id === snapshot.turns.at(-1)?.id
-                      ),
-                  )
-                  .map((turn) => (
-                    <ChatMessage
-                      key={turn.id}
-                      id={turn.id}
-                      role={turn.role}
-                      mentions={turn.mentions}
-                      contentNode={
-                        turn.role === "user" ? (
-                          <PersonMessageText text={turn.text} mentions={turn.mentions} />
-                        ) : undefined
-                      }
-                      content={
-                        generationError(turn) ? t("liveCreator.workspace.turnFailed") : turn.text
-                      }
-                      aiName={title}
-                      userName={t("liveCreator.you")}
-                    />
-                  ))}
-                {working && (
-                  <AuthoringAssistantMessages
-                    chatMessages={[]}
-                    pendingTasks={[
-                      {
-                        requestId: latestUser?.id ?? sessionId,
-                        taskId: latestUser?.id ?? sessionId,
-                        phaseLabel: status,
-                      },
-                    ]}
-                  />
-                )}
-                {notice}
-              </div>
-            }
-            review={null}
-            activityAndQuestions={null}
-            composer={renderComposer(false)}
+      composer={
+        <div ref={composerArea}>
+          {subject && (
+            <div className="mb-mds-4 mt-mds-8 flex items-center gap-mds-8 rounded-mds-field-sm bg-primary-50 pl-mds-12 text-xs font-medium text-primary-800">
+              <span className="min-w-0 flex-1 truncate">
+                {t("liveCreator.ask.subject", { name: subject.label })}
+              </span>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                className="size-7 shrink-0"
+                aria-label={t("liveCreator.ask.clear")}
+                onClick={() => askAbout(undefined)}
+              >
+                <X aria-hidden className="size-3.5" />
+              </Button>
+            </div>
+          )}
+          <CreatorComposer
+            snapshot={snapshot}
+            text={text}
+            setText={setText}
+            onSubmit={() => generate(text)}
+            needsReply={needsReply}
+            onStopGeneration={!sending && !editing ? takeControl : undefined}
+            busy={busy}
+            sending={sending}
+            sourceBlocked={sourceBlocked}
+            toolsOpen={toolsOpen}
+            setToolsOpen={setToolsOpen}
+            research={research}
+            setResearch={setResearch}
           />
         </div>
-      )}
-    </CreatorDrawer>
+      }
+    />
   );
 }

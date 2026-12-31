@@ -104,12 +104,8 @@
   "liveCreator": {
     "replyNeeded": "L’IA attend votre réponse",
     "noReadinessImpact": "Le niveau de préparation actuel des collaborateurs restera inchangé.",
-    "blockedHeading": "À corriger avant application",
-    "revise": "Modifier dans le chat",
+    "revise": "Demander à l’IA de corriger",
     "fixBrief": "Corrige ce brouillon en tenant compte des points suivants :",
-    "selectedCount": "{{selected}} sur {{total}} sélectionnés",
-    "dependencySkipped": "Nécessite une modification ignorée.",
-    "changes": "Modifications",
     "changesSaved": "Modifications enregistrées",
     "handoffHistory": "Échange précédent avec l’assistant IA",
     "mail": {
@@ -123,17 +119,15 @@
     "workspace": {
       "competencies": "Créateur de compétences",
       "automations": "Créateur d’automatisations",
-      "competenciesWelcome": "Que doit savoir faire votre équipe ?",
-      "automationsWelcome": "Que souhaitez-vous automatiser ?",
-      "competenciesHint": "Décrivez un poste, une aptitude ou une modification du catalogue de compétences.",
-      "automationsHint": "Décrivez le déclencheur, les conditions et l’action à effectuer.",
-      "competenciesExample": "Crée un profil de compétences pour un nouveau responsable d’équipe…",
-      "automationsExample": "Lorsqu’un apprenant se voit attribuer un cours avec une échéance…",
       "description": "Travaillez avec l’IA sur un brouillon privé et vérifiez son incidence avant de l’appliquer.",
       "takeControl": "Prendre la main",
       "openChat": "Ouvrir la conversation",
       "turnFailed": "La génération a été interrompue. Votre brouillon est disponible. Réessayez ou décrivez une modification.",
-      "sourcesFailed": "Impossible de charger les pièces jointes."
+      "sourcesFailed": "Impossible de charger les pièces jointes.",
+      "competenciesWelcome": "Que doit savoir faire votre équipe ?",
+      "competenciesHint": "Décrivez un poste, une aptitude ou une modification du catalogue de compétences.",
+      "automationsWelcome": "Que souhaitez-vous automatiser ?",
+      "automationsHint": "Décrivez le déclencheur, les conditions et l’action à effectuer."
     },
     "entry": {
       "handoff": {
@@ -149,24 +143,18 @@
     "templateScope": "Portée des modifications",
     "templateCopy": "Utiliser une copie pour cette automatisation",
     "templateShared": "Modifier le modèle partagé",
-    "draftSaving": "Enregistrement du brouillon privé…",
     "draftSaveFailed": "La dernière modification n’a pas pu être enregistrée",
-    "applyGuidance": "Vérifiez le brouillon et consultez l’incidence des modifications. Appliquez ensuite les modifications sélectionnées.",
+    "applyGuidance": "Vérifiez le brouillon et consultez l’incidence des modifications. Appliquez ensuite les modifications.",
     "reconnect": "Connexion interrompue. Le dernier brouillon reçu est affiché.",
     "confirmShared": "Appliquer les modifications de {{name}} dans ces automatisations : {{automations}}",
-    "field": "Champ",
-    "before": "Actuel",
-    "after": "Proposé",
     "deletionImpact": "Justificatifs : {{evidence}} · Historique : {{history}} · Pièces jointes : {{attachments}} · Réussites : {{achievements}}",
     "open": "Ouvrir le créateur IA",
     "prompt": "Décrivez une modification…",
     "generate": "Générer",
     "writing": "L’IA rédige…",
-    "preview": "Voir les conséquences",
-    "apply": "Appliquer les modifications sélectionnées",
+    "apply": "Appliquer les modifications",
     "fileHint": "PDF, DOCX, XLSX, TXT, MD · 8 MB",
     "mapping": "Décrivez la correspondance des colonnes",
-    "conversation": "Conversation",
     "you": "Vous",
     "review": "Examiner les modifications",
     "failed": "La demande a échoué. Vérifiez le brouillon et réessayez.",
@@ -179,12 +167,112 @@
     "kind": {
       "category": "Catégorie",
       "competency": "Compétence",
-      "profile": "Profil de poste",
+      "profile": "Profil de compétences",
       "settings": "Paramètres",
       "automation": "Automatisation",
       "step": "Étape",
       "emailTemplate": "Modèle de courriel"
-    }
+    },
+    "status": {
+      "new": "Nouveau",
+      "changed": "Modifié",
+      "removed": "Supprimé",
+      "writing": "L’IA rédige"
+    },
+    "ask": {
+      "action": "Demander à l’IA de modifier « {{name}} »",
+      "subject": "Concerne : {{name}}",
+      "instruction": "À propos de « {{name}} » : {{instruction}}",
+      "clear": "Retirer la référence à cet élément",
+      "placeholder": "Dites à l’IA ce qu’elle doit modifier…",
+      "send": "Envoyer la demande",
+      "ownRequest": "Appuyez sur Entrée pour envoyer votre propre demande.",
+      "actions": {
+        "shorten": "Raccourcir",
+        "friendly": "Adopter un ton plus chaleureux",
+        "formal": "Rendre plus formel",
+        "subjectLine": "Proposer un meilleur objet",
+        "proofread": "Corriger l’orthographe et la grammaire",
+        "explain": "Expliquer ce que cela fait",
+        "improve": "Proposer une amélioration",
+        "rename": "Proposer un nom plus clair",
+        "describe": "Rédiger une courte description",
+        "observable": "Rendre les conditions faciles à observer",
+        "addLevel": "Ajouter un niveau supérieur",
+        "addCompetencies": "Proposer les compétences manquantes",
+        "checkLevels": "Vérifier les niveaux requis"
+      }
+    },
+    "progress": {
+      "follow": "Suivre l’IA"
+    },
+    "starters": {
+      "title": "Commencer par un exemple",
+      "automations": {
+        "create": {
+          "first": "Quand un apprenant est inscrit à un cours, envoie-lui un court e-mail de bienvenue avec un lien.",
+          "second": "Quand un certificat arrive à expiration, rappelle à l’employé de le renouveler.",
+          "third": "Quand un apprenant est inactif depuis 14 jours, envoie-lui un rappel amical."
+        },
+        "edit": {
+          "first": "Rends l’e-mail plus court et plus chaleureux.",
+          "second": "Propose un objet d’e-mail plus clair.",
+          "third": "Explique ce que fait cette automatisation et ce qui pourrait être amélioré."
+        }
+      },
+      "competencies": {
+        "create": {
+          "first": "Crée un profil de compétences pour un nouveau chef d’équipe.",
+          "second": "Crée un profil de cariste qui exige des documents de sécurité.",
+          "third": "Propose des compétences pour le service client et regroupe-les par catégories."
+        },
+        "edit": {
+          "first": "Ajoute un niveau supérieur avec des conditions claires.",
+          "second": "Reformule les conditions pour qu’elles décrivent des comportements observables.",
+          "third": "Raccourcis les descriptions et utilise un langage plus simple."
+        }
+      }
+    },
+    "reviewing": {
+      "placement": "Position dans le flux",
+      "otherSettings": "Autres paramètres",
+      "detailsChanged": "Les paramètres de cet élément ont changé.",
+      "confirmTitle": "Votre confirmation est requise",
+      "anotherItem": "Un autre élément",
+      "unknownIssue": "Un élément de ce brouillon doit être corrigé.",
+      "selectedPerson": "la personne sélectionnée",
+      "applying": "Application des modifications…",
+      "applyNote": {
+        "newAutomation": "L’automatisation sera créée désactivée. Vous l’activerez quand vous serez prêt.",
+        "automations": "Si cette automatisation est activée, les modifications prennent effet dès leur application.",
+        "competencies": "Les modifications prennent effet immédiatement dans toute votre organisation."
+      },
+      "verdict": {
+        "checking": "Vérification des modifications…",
+        "failed": "Impossible de vérifier les modifications",
+        "failedDescription": "Votre brouillon est conservé et rien n’a été appliqué.",
+        "ready": "Les modifications peuvent être appliquées",
+        "blocked": "À corriger avant d’appliquer"
+      },
+      "missingConfirmations_one": "Il manque {{count}} confirmation.",
+      "missingConfirmations_other": "Il manque {{count}} confirmations.",
+      "itemBlocked": "« {{name}} » ne peut pas être enregistré ainsi. Cet élément a été modifié ou supprimé entre-temps, ou une validation est en attente. Demandez à l’IA de le retirer du brouillon, puis appliquez les autres modifications."
+    },
+    "bar": {
+      "previous": "Modification précédente",
+      "next": "Modification suivante",
+      "apply": "Appliquer",
+      "count_one": "{{count}} modification",
+      "count_other": "{{count}} modifications",
+      "position": "{{current}} sur {{total}}",
+      "writing": "Rédaction : {{name}}",
+      "hideConversation": "Masquer la conversation",
+      "close": "Fermer l’IA. Votre brouillon est conservé."
+    },
+    "changes": {
+      "showAll": "Tout afficher ({{count}})"
+    },
+    "answer": "Écrivez votre réponse…"
   },
   "courseRepetition": {
     "lessonProgress": "Reprise : {{completed}} sur {{total}} leçons",
@@ -8674,7 +8762,8 @@
     "card": {
       "when": "Quand",
       "then": "Alors",
-      "active": "{{name}} : active"
+      "active": "{{name}} : active",
+      "if": "Si"
     }
   },
   "automationBuilder": {

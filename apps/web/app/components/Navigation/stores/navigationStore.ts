@@ -12,6 +12,9 @@ interface INavigationStore {
   isSidebarCollapsed: boolean;
   setIsSidebarCollapsed: (collapsed: boolean) => void;
   toggleSidebarCollapsed: () => void;
+  // The menu shows icons only while the AI panel is open, without changing the saved preference.
+  menuYields: boolean;
+  setMenuYields: (yields: boolean) => void;
   // Below 2xl the menu toggle lives in the top bar and the menu in the sidebar; not persisted.
   isMobileNavOpen: boolean;
   setIsMobileNavOpen: (open: SetStateAction<boolean>) => void;
@@ -27,7 +30,13 @@ export const useNavigationStore = create<INavigationStore>()(
       isSidebarCollapsed: false,
       setIsSidebarCollapsed: (collapsed) => set({ isSidebarCollapsed: collapsed }),
       toggleSidebarCollapsed: () =>
-        set((state) => ({ isSidebarCollapsed: !state.isSidebarCollapsed })),
+        set((state) =>
+          state.menuYields
+            ? { menuYields: false, isSidebarCollapsed: false }
+            : { isSidebarCollapsed: !state.isSidebarCollapsed },
+        ),
+      menuYields: false,
+      setMenuYields: (yields) => set({ menuYields: yields }),
       isMobileNavOpen: false,
       setIsMobileNavOpen: (open) =>
         set((state) => ({

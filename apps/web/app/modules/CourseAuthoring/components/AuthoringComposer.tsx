@@ -69,7 +69,9 @@ const VoiceRecordingPanel = ({ phase, level }: { phase: VoicePhase; level: numbe
 
 type Props = {
   compact?: boolean;
-  copy?: { label: string; placeholders: string[]; send: string };
+  showGuidance?: boolean;
+  /** `focused` replaces the hint about selecting people, for example while AI waits for an answer. */
+  copy?: { label: string; placeholders: string[]; focused?: string; send: string };
   testIds?: { input: string; submit: string };
   instruction: string;
   disabled?: boolean;
@@ -90,6 +92,7 @@ type Props = {
 export const AuthoringComposer = ({
   instruction,
   compact = false,
+  showGuidance = true,
   copy,
   testIds,
   disabled,
@@ -248,6 +251,7 @@ export const AuthoringComposer = ({
                 maxLength={20_000}
                 rows={1}
                 placeholder={showPlaceholder ? currentPlaceholder : ""}
+                focusedPlaceholder={copy?.focused}
                 className="relative z-10 min-h-8 resize-none border-0 bg-transparent px-0 py-1 text-sm leading-6 shadow-none focus-visible:ring-0"
                 onPendingChange={setBindingPerson}
                 onValueChange={onInstructionChange}
@@ -370,7 +374,7 @@ export const AuthoringComposer = ({
           </p>
         )}
       </form>
-      <AiChatGuidance inline productAnalytics />
+      {showGuidance && <AiChatGuidance inline productAnalytics />}
     </>
   );
 };

@@ -6,10 +6,11 @@ import { useLanguageStore } from "~/modules/Dashboard/Settings/Language/Language
 import { AUTOMATIONS_QUERY_KEYS } from "./automations.keys";
 import { mapAutomationEventResponses } from "./automations.response";
 
-export function useAutomationEvents() {
+export function useAutomationEvents(enabled = true) {
   const language = useLanguageStore((state) => state.language);
 
   return useQuery({
+    enabled,
     queryKey: [...AUTOMATIONS_QUERY_KEYS.events, language],
     queryFn: async () => {
       const response = await ApiClient.api.automationManagementControllerListAutomationEvents({

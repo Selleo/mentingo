@@ -5,6 +5,7 @@ import { useCompetencyCatalog } from "~/api/queries/useCompetencyCatalog";
 import { useCompetencyCategories } from "~/api/queries/useCompetencyCategories";
 import { useDebounce } from "~/hooks/useDebounce";
 import { usePaginationReducer } from "~/hooks/usePaginationReducer";
+import { useRevealCreatorItem } from "~/modules/LiveCreators/useRevealCreatorItem";
 
 import { CATALOG_PAGE_SIZE, groupCompetenciesByCategory } from "../utils/competenciesCatalog.utils";
 import { PICKER_PAGE } from "../utils/competenciesPicker.utils";
@@ -18,11 +19,20 @@ export function useCompetenciesCatalog() {
   const { search, page, perPage } = pagination;
   const debouncedSearch = useDebounce(search.trim());
   const hasCategories = Boolean(useCompetencyCategories(PICKER_PAGE).data?.pagination.totalItems);
-  const query = useCompetencyCatalog({
-    page,
-    perPage,
-    search: debouncedSearch || undefined,
-    categoryId: categoryId || undefined,
+  const query = useCompetencyCatalog(
+    {
+      page,
+      perPage,
+      search: debouncedSearch || undefined,
+      categoryId: categoryId || undefined,
+    },
+    true,
+    true,
+  );
+  useRevealCreatorItem("competency", query.data?.data ?? [], () => {
+    setSearch("");
+    setCategoryId("");
+    setPage(1);
   });
   const groups = groupCompetenciesByCategory(query.data?.data ?? [], i18n.language);
   const totalItems = query.data?.pagination.totalItems ?? 0;

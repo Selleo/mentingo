@@ -3,6 +3,8 @@ import { Workflow } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import { cn } from "~/lib/utils";
+import { CreatorDraftRow } from "~/modules/LiveCreators/CreatorDraftRow";
+import { useCreatorView } from "~/modules/LiveCreators/creatorViewContext";
 
 import { useCanvasControls } from "../hooks/useCanvasControls";
 
@@ -27,6 +29,7 @@ interface BuilderCanvasProps {
 export function BuilderCanvas(props: BuilderCanvasProps) {
   const { t } = useTranslation();
   const controls = useCanvasControls();
+  const { changes } = useCreatorView();
   const { setNodeRef, isOver } = useDroppable({
     id: "canvas-root",
     data: { parentStepId: null },
@@ -35,6 +38,18 @@ export function BuilderCanvas(props: BuilderCanvasProps) {
   const roots = props.workflow.steps
     .filter((step) => step.parentId === null)
     .sort((left, right) => left.position - right.position);
+
+  const shownIds = new Set(
+    props.workflow.steps.flatMap((step) => {
+      const template = step.type === "send_email" ? step.config.template : undefined;
+      return template?.type === "custom" ? [step.id, template.id] : [step.id];
+    }),
+  );
+  // Removed steps and emails without a step have no node, but the author still approves them.
+  const otherChanges = changes.filter(
+    (item) => item.kind !== "automation" && (item.operation === "delete" || !shownIds.has(item.id)),
+  );
+  const hasContent = roots.length > 0 || otherChanges.length > 0;
 
   return (
     <div
@@ -57,7 +72,7 @@ export function BuilderCanvas(props: BuilderCanvasProps) {
         onPointerCancel={controls.handlePointerUp}
         data-canvas-bg="true"
       >
-        {roots.length === 0 ? (
+        {!hasContent && (
           <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-4 p-6 text-muted-foreground">
             <div className="flex size-16 items-center justify-center rounded-full bg-muted">
               <Workflow className="size-8" />
@@ -67,7 +82,8 @@ export function BuilderCanvas(props: BuilderCanvasProps) {
               <p className="mt-1 text-xs">{t("automationBuilder.creation.emptyDescription")}</p>
             </div>
           </div>
-        ) : (
+        )}
+        {hasContent && (
           <div
             className="inline-flex min-h-full min-w-full origin-center items-start justify-center p-12 transition-transform duration-100"
             style={{
@@ -79,6 +95,16 @@ export function BuilderCanvas(props: BuilderCanvasProps) {
               {roots.map((node) => (
                 <CanvasNode key={node.id} {...props} node={node} />
               ))}
+              {otherChanges.length > 0 && (
+                <ul
+                  className="flex w-96 flex-col gap-mds-8 pt-mds-16"
+                  aria-label={t("liveCreator.review")}
+                >
+                  {otherChanges.map((item) => (
+                    <CreatorDraftRow key={item.id} item={item} />
+                  ))}
+                </ul>
+              )}
             </div>
           </div>
         )}

@@ -5,6 +5,7 @@ import {
   NotFoundException,
 } from "@nestjs/common";
 import { Value } from "@sinclair/typebox/value";
+import { chunk } from "lodash";
 import { match } from "ts-pattern";
 
 import { CompetenciesClientService } from "src/competencies/competencies-client.service";
@@ -18,6 +19,8 @@ import {
 
 import type { CreatorApply, CreatorItem } from "./live-creators.schema";
 import type {
+  ActorContext,
+  CompetencyCatalogItem,
   ConfigurationCommand,
   ConfigurationOperation,
   CompetencyPage,
@@ -94,6 +97,33 @@ function configurationOperations(items: CreatorItem[]) {
   }
   for (const item of items) visit(item);
   return operations;
+}
+
+/**
+ * AI does not see who verifies the conditions of a saved competency, so a draft can leave them out.
+ * Left out means unchanged; an empty list is a decision to remove them.
+ */
+function keepSavedVerifiers(
+  operation: ConfigurationOperation,
+  saved: Map<string, CompetencyCatalogItem>,
+): ConfigurationOperation {
+  const { command } = operation;
+  if (command.operation !== "save_competency" || !command.id) return operation;
+  const savedVerifiers = new Map(
+    saved
+      .get(command.id)
+      ?.levels.flatMap((level) => level.conditions)
+      .map((condition) => [condition.id, condition.verifierIds]),
+  );
+  const levels = command.value.levels.map((level) => ({
+    ...level,
+    conditions: level.conditions.map((condition) => {
+      const verifierIds = savedVerifiers.get(condition.id);
+      const isUnchanged = condition.verifierIds === undefined && condition.kind !== "course";
+      return isUnchanged && verifierIds?.length ? { ...condition, verifierIds } : condition;
+    }),
+  }));
+  return { ...operation, command: { ...command, value: { ...command.value, levels } } };
 }
 
 async function allPages<T>(load: (page: number) => Promise<CompetencyPage<T>>): Promise<T[]> {
@@ -181,7 +211,7 @@ export class CompetenciesCreatorService {
 
   async preview(actor: CurrentUserType, items: CreatorItem[], language: SupportedLanguages) {
     const identity = await this.authorize(actor, language);
-    const operations = configurationOperations(items);
+    const operations = await this.completeOperations(identity, items);
     await this.validateReferences(actor, operations, language);
     const { previewToken, impact } = await this.competenciesClientService.requestWithClient(
       (client) => client.previewConfiguration(identity, { operations }),
@@ -202,7 +232,7 @@ export class CompetenciesCreatorService {
     input: CreatorApply,
   ) {
     const identity = await this.authorize(actor, language);
-    const operations = configurationOperations(items);
+    const operations = await this.completeOperations(identity, items);
     const { applicationId, previewToken, confirmedDeletionIds, confirmedVerifierIds } = input;
     const batch = {
       operations,
@@ -221,6 +251,24 @@ export class CompetenciesCreatorService {
       );
     }
     return { applicationId, status: "applied" as const };
+  }
+
+  private async completeOperations(identity: ActorContext, items: CreatorItem[]) {
+    const operations = configurationOperations(items);
+    const ids = operations.flatMap(({ command }) =>
+      command.operation === "save_competency" && command.id ? [command.id] : [],
+    );
+    if (!ids.length) return operations;
+    const perPage = COMPETENCIES_MAX_PAGE_SIZE;
+    const saved = await this.competenciesClientService.requestWithClient((client) =>
+      Promise.all(
+        chunk(ids, perPage).map((requested) =>
+          client.catalog(identity, { page: 1, perPage, ids: requested }),
+        ),
+      ),
+    );
+    const savedById = new Map(saved.flatMap(({ data }) => data).map((row) => [row.id, row]));
+    return operations.map((operation) => keepSavedVerifiers(operation, savedById));
   }
 
   private async validateReferences(

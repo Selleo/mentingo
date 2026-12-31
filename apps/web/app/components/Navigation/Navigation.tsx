@@ -63,7 +63,10 @@ export function Navigation({ menuItems }: DashboardNavigationProps) {
 
   const hasConfigurationIssues = useHasConfigurationIssues();
 
-  const { isSidebarCollapsed, toggleSidebarCollapsed } = useNavigationStore();
+  const { toggleSidebarCollapsed } = useNavigationStore();
+  const isSidebarCollapsed = useNavigationStore(
+    (state) => state.isSidebarCollapsed || state.menuYields,
+  );
 
   const asideRef = useRef<HTMLElement>(null);
   const wasMobileNavOpen = useRef(isMobileNavOpen);

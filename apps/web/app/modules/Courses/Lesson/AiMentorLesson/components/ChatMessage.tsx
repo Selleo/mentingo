@@ -39,6 +39,8 @@ interface ChatMessageProps {
   contentNodeOwnsSurface?: boolean;
   /** Puts replies in a bubble too and keeps sender names for screen readers only. */
   isBubbleChat?: boolean;
+  /** For narrow panels: no avatars, sender names for screen readers only, a light user bubble. */
+  isCompact?: boolean;
   /** Actions shown under the message, outside its bubble. */
   footer?: ReactNode;
 }
@@ -61,6 +63,7 @@ const ChatMessage = ({
   contentTestId,
   contentNodeOwnsSurface = false,
   isBubbleChat = false,
+  isCompact = false,
   footer,
 }: ChatMessageProps) => {
   const { t } = useTranslation();
@@ -108,7 +111,7 @@ const ChatMessage = ({
     >
       <div
         className={cn("flex size-10 flex-shrink-0 items-center justify-center rounded-full", {
-          hidden: isBubbleChat && !isAssistant,
+          hidden: isCompact || (isBubbleChat && !isAssistant),
         })}
       >
         {isAssistant ? (
@@ -134,7 +137,7 @@ const ChatMessage = ({
       >
         <span
           className={cn("text-sm font-semibold text-primary-900 dark:text-primary-100", {
-            "sr-only": isBubbleChat,
+            "sr-only": isBubbleChat || isCompact,
           })}
         >
           {displayName}
@@ -146,7 +149,8 @@ const ChatMessage = ({
             "w-fit max-w-full rounded-xl text-sm leading-relaxed break-words text-foreground",
             {
               "bg-brand px-4 py-2 text-contrast [&_[data-person-mention]]:text-inherit [&_[data-person-mention]]:underline":
-                !isAssistant && !contentNodeOwnsSurface,
+                !isAssistant && !contentNodeOwnsSurface && !isCompact,
+              "bg-primary-100 px-3 py-2": !isAssistant && !contentNodeOwnsSurface && isCompact,
               "bg-mds-bg-page px-4 py-3": isAssistant && isBubbleChat,
             },
           )}

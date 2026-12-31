@@ -13,39 +13,37 @@ import { CreatorTools } from "./CreatorTools";
 import type { LiveCreatorSnapshot } from "./liveCreator.types";
 
 type Props = {
-  compact: boolean;
   snapshot: LiveCreatorSnapshot;
   text: string;
   setText: (text: string) => void;
   onSubmit: () => void;
+  /** The last message is a question from AI. */
+  needsReply: boolean;
   onStopGeneration?: () => void;
   busy: boolean;
   sending: boolean;
   sourceBlocked: boolean;
-  status?: string;
   toolsOpen: boolean;
   setToolsOpen: (open: boolean) => void;
   research: boolean;
   setResearch: (research: boolean) => void;
 };
 export function CreatorComposer({
-  compact,
   snapshot,
   text,
   setText,
   onSubmit,
+  needsReply,
   onStopGeneration,
   busy,
   sending,
   sourceBlocked,
-  status,
   toolsOpen,
   setToolsOpen,
   research,
   setResearch,
 }: Props) {
   const { t } = useTranslation();
-  const { domain } = snapshot;
   const working = snapshot.status === "generating";
   const files = useCreatorSources(snapshot);
   const mappingRequired = files.data?.some((file) => file.status === "mapping_required");
@@ -69,20 +67,16 @@ export function CreatorComposer({
   return (
     <>
       <AuthoringComposer
-        compact={compact}
+        compact
+        showGuidance={false}
         instruction={text}
         copy={{
           label: t("liveCreator.prompt"),
-          placeholders: compact
-            ? [t("liveCreator.prompt")]
-            : [t(`liveCreator.workspace.${domain}Example`), t("liveCreator.prompt")],
+          placeholders: [t(needsReply ? "liveCreator.answer" : "liveCreator.prompt")],
+          focused: needsReply ? t("liveCreator.answer") : undefined,
           send: t("liveCreator.generate"),
         }}
-        testIds={
-          compact
-            ? { input: "live-creator-dock-prompt", submit: "live-creator-dock-send" }
-            : { input: "live-creator-prompt", submit: "live-creator-send" }
-        }
+        testIds={{ input: "live-creator-prompt", submit: "live-creator-send" }}
         onInstructionChange={setText}
         onSubmit={onSubmit}
         onPasteFile={pasteFile}
@@ -131,11 +125,6 @@ export function CreatorComposer({
             {t("competencies.retry")}
           </Button>
         </div>
-      )}
-      {!compact && status && (
-        <p role="status" className="mt-2 px-1 text-center text-[11px] text-neutral-500">
-          {status}
-        </p>
       )}
     </>
   );

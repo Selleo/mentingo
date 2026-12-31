@@ -3,6 +3,8 @@ import { Plus } from "lucide-react";
 import { Pagination } from "~/components/Pagination/Pagination";
 import { SearchInput } from "~/components/SearchInput/SearchInput";
 import { Button } from "~/components/ui/button";
+import { useLiveCreator } from "~/modules/LiveCreators/liveCreatorContext";
+import { useAiCreatorAvailable } from "~/modules/LiveCreators/useAiCreatorAvailable";
 
 import { COMPETENCIES_HANDLES } from "../../../../e2e/data/competencies/handles";
 import { CompetenciesEmpty, CompetenciesError, CompetenciesLoading } from "../CompetenciesStates";
@@ -37,6 +39,8 @@ export function CompetenciesTracks({ onEdit, onCreate }: CompetenciesTracksProps
     assignedTrack,
     setAssignedTrack,
   } = useCompetenciesTracks();
+  const aiAvailable = useAiCreatorAvailable("competencies");
+  const canEditWithAi = !useLiveCreator() && aiAvailable;
   if (query.isPending) return <CompetenciesLoading label={t("competencies.loading")} />;
   if (query.isError)
     return (
@@ -109,12 +113,13 @@ export function CompetenciesTracks({ onEdit, onCreate }: CompetenciesTracksProps
           {t("competencies.noSearchResults")}
         </p>
       ) : (
-        <div className="grid gap-mds-16 md:grid-cols-2 xl:grid-cols-3">
+        <div className="grid gap-mds-16 md:grid-cols-2 xl:grid-cols-3 xl:group-has-[[data-creator-panel]]/frame:grid-cols-2 3xl:group-has-[[data-creator-panel]]/frame:grid-cols-3">
           {tracks.map((track) => (
             <CompetencyTrackCard
               key={track.id}
               track={track}
               competencies={competencies}
+              canEditWithAi={canEditWithAi}
               onEdit={onEdit}
               onAssignPeople={canAssignPeople ? setAssignedTrack : undefined}
             />

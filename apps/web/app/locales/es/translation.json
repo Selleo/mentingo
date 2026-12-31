@@ -104,12 +104,8 @@
   "liveCreator": {
     "replyNeeded": "La IA espera tu respuesta",
     "noReadinessImpact": "El nivel de preparación actual del personal se mantendrá.",
-    "blockedHeading": "Corrige estos problemas antes de aplicar",
-    "revise": "Revisar en el chat",
+    "revise": "Pedir a la IA que lo corrija",
     "fixBrief": "Corrige el borrador según estas indicaciones:",
-    "selectedCount": "{{selected}} de {{total}} seleccionados",
-    "dependencySkipped": "Requiere un cambio omitido.",
-    "changes": "Cambios",
     "changesSaved": "Cambios guardados",
     "handoffHistory": "Conversación anterior con el asistente de IA",
     "mail": {
@@ -123,17 +119,15 @@
     "workspace": {
       "competencies": "Creador de competencias",
       "automations": "Creador de automatizaciones",
-      "competenciesWelcome": "¿Qué debería saber hacer tu equipo?",
-      "automationsWelcome": "¿Qué te gustaría automatizar?",
-      "competenciesHint": "Describe un puesto, una habilidad o un cambio en el catálogo de competencias.",
-      "automationsHint": "Describe el evento inicial, las condiciones y la acción que debe realizarse.",
-      "competenciesExample": "Crea un perfil de competencias para un nuevo jefe de equipo…",
-      "automationsExample": "Cuando se asigna a un alumno un curso con fecha límite…",
       "description": "Trabaja con la IA en un borrador privado y revisa su impacto antes de aplicarlo.",
       "takeControl": "Tomar el control",
       "openChat": "Abrir la conversación",
       "turnFailed": "La generación se interrumpió. Tu borrador está disponible. Vuelve a intentarlo o describe un cambio.",
-      "sourcesFailed": "No se pudieron cargar los archivos adjuntos."
+      "sourcesFailed": "No se pudieron cargar los archivos adjuntos.",
+      "competenciesWelcome": "¿Qué debería saber hacer tu equipo?",
+      "competenciesHint": "Describe un puesto, una habilidad o un cambio en el catálogo de competencias.",
+      "automationsWelcome": "¿Qué te gustaría automatizar?",
+      "automationsHint": "Describe el evento inicial, las condiciones y la acción que debe realizarse."
     },
     "entry": {
       "handoff": {
@@ -149,24 +143,18 @@
     "templateScope": "Alcance de los cambios",
     "templateCopy": "Usar una copia para esta automatización",
     "templateShared": "Editar la plantilla compartida",
-    "draftSaving": "Guardando el borrador privado…",
     "draftSaveFailed": "No se pudo guardar el último cambio",
-    "applyGuidance": "Revisa el borrador y consulta el impacto de los cambios. Después, aplica los cambios seleccionados.",
+    "applyGuidance": "Revisa el borrador y consulta el impacto de los cambios. Después, aplica los cambios.",
     "reconnect": "Conexión interrumpida. Se muestra el último borrador recibido.",
     "confirmShared": "Aplicar cambios a {{name}} en estas automatizaciones: {{automations}}",
-    "field": "Campo",
-    "before": "Actual",
-    "after": "Propuesto",
     "deletionImpact": "Evidencias: {{evidence}} · Historial: {{history}} · Adjuntos: {{attachments}} · Logros: {{achievements}}",
     "open": "Abrir creador con IA",
     "prompt": "Describe un cambio…",
     "generate": "Generar",
     "writing": "La IA está escribiendo…",
-    "preview": "Ver impacto",
-    "apply": "Aplicar cambios seleccionados",
+    "apply": "Aplicar cambios",
     "fileHint": "PDF, DOCX, XLSX, TXT, MD · 8 MB",
     "mapping": "Describe cómo asignar las columnas",
-    "conversation": "Conversación",
     "you": "Tú",
     "review": "Revisar cambios",
     "failed": "La solicitud ha fallado. Revisa el borrador e inténtalo de nuevo.",
@@ -179,12 +167,112 @@
     "kind": {
       "category": "Categoría",
       "competency": "Competencia",
-      "profile": "Perfil del puesto",
+      "profile": "Perfil de competencias",
       "settings": "Configuración",
       "automation": "Automatización",
       "step": "Paso",
       "emailTemplate": "Plantilla de correo"
-    }
+    },
+    "status": {
+      "new": "Nuevo",
+      "changed": "Modificado",
+      "removed": "Se eliminará",
+      "writing": "La IA escribe"
+    },
+    "ask": {
+      "action": "Pedir a la IA que cambie «{{name}}»",
+      "subject": "Sobre: {{name}}",
+      "instruction": "Sobre «{{name}}»: {{instruction}}",
+      "clear": "Quitar la referencia a este elemento",
+      "placeholder": "Dile a la IA qué debe cambiar…",
+      "send": "Enviar petición",
+      "ownRequest": "Pulsa Intro para enviar tu propia petición.",
+      "actions": {
+        "shorten": "Acortar",
+        "friendly": "Usar un tono más cercano",
+        "formal": "Hacerlo más formal",
+        "subjectLine": "Sugerir un asunto mejor",
+        "proofread": "Corregir ortografía y gramática",
+        "explain": "Explicar qué hace",
+        "improve": "Sugerir una mejora",
+        "rename": "Sugerir un nombre más claro",
+        "describe": "Escribir una descripción breve",
+        "observable": "Facilitar la observación de las condiciones",
+        "addLevel": "Añadir un nivel superior",
+        "addCompetencies": "Sugerir competencias que faltan",
+        "checkLevels": "Comprobar los niveles exigidos"
+      }
+    },
+    "progress": {
+      "follow": "Seguir a la IA"
+    },
+    "starters": {
+      "title": "Empieza con un ejemplo",
+      "automations": {
+        "create": {
+          "first": "Cuando se asigne un curso a un alumno, envíale un breve correo de bienvenida con un enlace.",
+          "second": "Cuando un certificado esté a punto de caducar, recuerda al empleado que lo renueve.",
+          "third": "Cuando un alumno lleve 14 días inactivo, envíale un recordatorio amable."
+        },
+        "edit": {
+          "first": "Haz el correo más corto y cercano.",
+          "second": "Propón un asunto más claro.",
+          "third": "Explica qué hace esta automatización y qué se podría mejorar."
+        }
+      },
+      "competencies": {
+        "create": {
+          "first": "Crea un perfil de competencias para un nuevo responsable de equipo.",
+          "second": "Crea un perfil de operador de carretilla que exija documentos de seguridad.",
+          "third": "Propón competencias de atención al cliente y agrúpalas en categorías."
+        },
+        "edit": {
+          "first": "Añade un nivel superior con condiciones claras.",
+          "second": "Reescribe las condiciones para que describan comportamientos observables.",
+          "third": "Acorta las descripciones y usa un lenguaje más sencillo."
+        }
+      }
+    },
+    "reviewing": {
+      "placement": "Posición en el flujo",
+      "otherSettings": "Otros ajustes",
+      "detailsChanged": "Han cambiado los ajustes de este elemento.",
+      "confirmTitle": "Requiere tu confirmación",
+      "anotherItem": "Otro elemento",
+      "unknownIssue": "Hay algo que corregir en este borrador.",
+      "selectedPerson": "la persona seleccionada",
+      "applying": "Aplicando cambios…",
+      "applyNote": {
+        "newAutomation": "La automatización se creará desactivada. La activas cuando quieras.",
+        "automations": "Si esta automatización está activada, los cambios se notarán en cuanto los apliques.",
+        "competencies": "Los cambios se aplican de inmediato en toda la organización."
+      },
+      "verdict": {
+        "checking": "Comprobando los cambios…",
+        "failed": "No se han podido comprobar los cambios",
+        "failedDescription": "Tu borrador está a salvo y no se ha aplicado nada.",
+        "ready": "Los cambios se pueden aplicar",
+        "blocked": "Corrige esto antes de aplicar"
+      },
+      "missingConfirmations_one": "Falta {{count}} confirmación.",
+      "missingConfirmations_other": "Faltan {{count}} confirmaciones.",
+      "itemBlocked": "«{{name}}» no se puede guardar tal como está. El elemento se cambió o eliminó entretanto, o tiene una aprobación pendiente. Pide a la IA que lo quite del borrador y aplica los demás cambios."
+    },
+    "bar": {
+      "previous": "Cambio anterior",
+      "next": "Cambio siguiente",
+      "apply": "Aplicar",
+      "count_one": "{{count}} cambio",
+      "count_other": "{{count}} cambios",
+      "position": "{{current}} de {{total}}",
+      "writing": "Escribiendo: {{name}}",
+      "hideConversation": "Ocultar la conversación",
+      "close": "Cerrar la IA. Tu borrador se conserva."
+    },
+    "changes": {
+      "showAll": "Mostrar todos ({{count}})"
+    },
+    "answer": "Escribe tu respuesta…"
   },
   "courseRepetition": {
     "lessonProgress": "Repetición: {{completed}} de {{total}} lecciones",
@@ -8919,7 +9007,8 @@
     "card": {
       "when": "Cuando",
       "then": "Entonces",
-      "active": "{{name}}: activa"
+      "active": "{{name}}: activa",
+      "if": "Si"
     }
   },
   "automationBuilder": {

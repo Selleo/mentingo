@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { withSavedVerifiers } from "./savedVerifiers";
+
 import type { DraftEdit, LiveCreatorItem } from "./liveCreator.types";
 import type {
   CompetenciesCommand,
@@ -42,7 +44,7 @@ export function projectCompetencyDraft(
   items: LiveCreatorItem[],
   original?: CompetencyCatalogItem,
 ): CompetencyCatalogItem | undefined {
-  const parsed = competencyFields.safeParse(item.value);
+  const parsed = competencyFields.safeParse(withSavedVerifiers(item.value, original));
   if (!parsed.success) return undefined;
   const linkedProfiles = items.filter((candidate) => {
     if (candidate.kind !== "profile" || candidate.operation === "delete") return false;
@@ -100,6 +102,11 @@ export function projectCategoryDraft(
 }
 
 type PageFilters = { page?: number; ids?: string[]; search?: string };
+/**
+ * Puts the draft into a page of saved records. Changed records keep their place and new ones come
+ * first. With `saved`, the first page also shows changes that belong to other pages, and records
+ * AI removes stay visible.
+ */
 export function projectCatalogPage<Row extends { id: string; name: string }>(
   page: { data: Row[]; pagination: { totalItems: number } },
   kind: LiveCreatorItem["kind"],
@@ -107,32 +114,44 @@ export function projectCatalogPage<Row extends { id: string; name: string }>(
   filters: PageFilters,
   convert: (item: LiveCreatorItem, original?: Row) => Row | undefined,
   matches: (row: Row) => boolean = () => true,
+  saved?: Row[],
 ) {
-  const drafts = items.filter((item) => item.kind === kind);
-  const originalById = new Map(page.data.map((row) => [row.id, row]));
-  const pending: Row[] = [];
-  for (const item of drafts) {
-    if (item.operation === "delete") continue;
-    const original = originalById.get(item.id);
-    if (!original && !filters.ids && ((filters.page ?? 1) > 1 || item.baseRevision)) continue;
-    if (filters.ids && !filters.ids.includes(item.id)) continue;
+  const search = (filters.search ?? "").toLocaleLowerCase();
+  const isFirstPage = (filters.page ?? 1) === 1;
+  const drafts = new Map(items.filter((item) => item.kind === kind).map((item) => [item.id, item]));
+  const project = (item: LiveCreatorItem, original?: Row) => {
+    if (item.operation === "delete") return saved ? original : undefined;
     const row = convert(item, original);
-    if (
-      row &&
-      matches(row) &&
-      row.name.toLocaleLowerCase().includes((filters.search ?? "").toLocaleLowerCase())
-    )
-      pending.push(row);
+    return row && matches(row) && row.name.toLocaleLowerCase().includes(search) ? row : undefined;
+  };
+  const kept = page.data.flatMap((row) => {
+    const item = drafts.get(row.id);
+    return item ? (project(item, row) ?? []) : [row];
+  });
+  const onPage = new Set(page.data.map(({ id }) => id));
+  const added: Row[] = [];
+  const elsewhere: Row[] = [];
+  for (const item of drafts.values()) {
+    if (onPage.has(item.id)) continue;
+    if (filters.ids && !filters.ids.includes(item.id)) continue;
+    if (!filters.ids && (!isFirstPage || (item.baseRevision && !saved))) continue;
+    const row = project(
+      item,
+      saved?.find(({ id }) => id === item.id),
+    );
+    if (!row) continue;
+    // A removed record keeps its saved values, which the filters have not seen on this page.
+    if (!matches(row) || !row.name.toLocaleLowerCase().includes(search)) continue;
+    (item.baseRevision ? elsewhere : added).push(row);
   }
-  const touched = new Set(drafts.map((item) => item.id));
-  const rows = [...pending, ...page.data.filter((row) => !touched.has(row.id))];
+  const rows = [...added, ...elsewhere, ...kept];
   return {
     data: rows,
     pagination: {
       ...page.pagination,
       totalItems: Math.max(
         rows.length,
-        page.pagination.totalItems + rows.length - page.data.length,
+        page.pagination.totalItems + added.length + kept.length - page.data.length,
       ),
     },
   };

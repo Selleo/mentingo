@@ -8165,8 +8165,8 @@
           ],
           "actions": [
             "Choose Create with AI on the automation list and describe an event, condition and email action.",
-            "Watch the workflow appear on the canvas, take control from the compact composer, then revise the email in its editor.",
-            "Reopen the draft from Chats, open Changes, review the simulation and apply the approved workflow."
+            "Watch the workflow appear on the canvas, stop AI from the panel, then revise the email in its editor.",
+            "Reopen the draft from the title of the AI panel, check the marked changes on the canvas, choose Apply, check the simulation and apply the approved workflow."
           ],
           "outcomes": [
             "The saved workflow contains the reviewed steps and message."
@@ -9948,8 +9948,8 @@
           ],
           "actions": [
             "Open the creator and request a role profile with observable competency levels.",
-            "Watch the competency cards appear, take control of the draft, and adjust a proposed requirement in the existing editor.",
-            "Reopen the draft from Chats, open Changes, review the affected people, confirm any verifiers and apply."
+            "Watch the competency cards appear, stop AI from the panel, and adjust a proposed requirement in the existing editor.",
+            "Reopen the draft from the title of the AI panel, check the marked changes, choose Apply, review the affected people, confirm any verifiers and apply."
           ],
           "outcomes": [
             "The competency catalog and profile contain the approved configuration."

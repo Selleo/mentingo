@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 
-import { isConfigurationTab, parseWorkspaceTab } from "./competenciesWorkspace.utils";
+import { getDraftItemTab, parseWorkspaceTab } from "./competenciesWorkspace.utils";
+
+import type { LiveCreatorItem } from "~/modules/LiveCreators/liveCreator.types";
 
 const ADMIN = { canManage: true, canPlan: true };
 const MANAGER = { canManage: false, canPlan: true };
@@ -28,7 +30,25 @@ describe("parseWorkspaceTab", () => {
   });
 });
 
-it("keeps an AI draft open on every configuration tab", () => {
-  expect(["catalog", "tracks", "setup"].every(isConfigurationTab)).toBe(true);
-  expect(isConfigurationTab("overview")).toBe(false);
+const element = (id: string, kind: LiveCreatorItem["kind"], value = {}): LiveCreatorItem => ({
+  id,
+  kind,
+  value,
+});
+
+it("finds the tab where each draft element shows", () => {
+  const items = [
+    element("used", "category"),
+    element("empty", "category"),
+    element("talks", "competency", { categoryId: "used" }),
+    element("lead", "profile"),
+    element("expiry", "settings"),
+  ];
+  expect(items.map((item) => getDraftItemTab(item, items))).toEqual([
+    "catalog",
+    "setup",
+    "catalog",
+    "tracks",
+    "setup",
+  ]);
 });

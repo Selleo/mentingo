@@ -6,6 +6,7 @@ import {
   projectProfileDraft,
 } from "~/modules/LiveCreators/competencyDraft";
 import { CreatorControls } from "~/modules/LiveCreators/CreatorControls";
+import { LiveCreatorContext } from "~/modules/LiveCreators/liveCreatorContext";
 import { LiveCreatorEntry } from "~/modules/LiveCreators/LiveCreatorEntry";
 import { useAiCreatorAvailable } from "~/modules/LiveCreators/useAiCreatorAvailable";
 
@@ -46,12 +47,15 @@ export function CompetenciesWorkspace({ capabilities }: CompetenciesWorkspacePro
     trackEditor,
     setTrackEditor,
     summary,
+    savedSummary,
     isPending,
     isError,
     refetch,
     canSeeTeam,
     session,
+    draftChanges,
     openTab,
+    closeDraft,
     openPerson,
     closePerson,
     startSetupStep,
@@ -92,6 +96,7 @@ export function CompetenciesWorkspace({ capabilities }: CompetenciesWorkspacePro
     summary,
     tab,
     t,
+    draftChanges,
   );
   const hasSingleTab = tabs.length === 1;
 
@@ -112,7 +117,7 @@ export function CompetenciesWorkspace({ capabilities }: CompetenciesWorkspacePro
             !session && <LiveCreatorEntry domain="competencies" />
           }
         />
-        {capabilities.canManage && <CreatorControls />}
+        {capabilities.canManage && <CreatorControls onClose={closeDraft} />}
         <Tabs value={tab} onValueChange={(value) => openTab(value as WorkspaceTab)}>
           <CompetenciesWorkspaceTabs tabs={tabs} activeTab={tab} />
           {personId && (
@@ -128,27 +133,30 @@ export function CompetenciesWorkspace({ capabilities }: CompetenciesWorkspacePro
           )}
           {!personId && (
             <>
-              <TabsContent value={WORKSPACE_TABS.OVERVIEW}>
-                <CompetenciesOverview
-                  summary={summary}
-                  canManage={capabilities.canManage}
-                  onPersonOpen={openPerson}
-                  onSetupStepStart={startSetupStep}
-                />
-              </TabsContent>
-              <TabsContent value={WORKSPACE_TABS.OWN}>
-                <CompetenciesPerson
-                  subjectId={user.id}
-                  userId={user.id}
-                  canManage={capabilities.canManage}
-                  canCompare={false}
-                />
-              </TabsContent>
-              {summary.isVerifier && (
-                <TabsContent value={WORKSPACE_TABS.REVIEW}>
-                  <CompetenciesReview onSubject={openPerson} />
+              {/* People work with saved profiles only, so these tabs leave the AI draft out. */}
+              <LiveCreatorContext.Provider value={null}>
+                <TabsContent value={WORKSPACE_TABS.OVERVIEW}>
+                  <CompetenciesOverview
+                    summary={savedSummary ?? summary}
+                    canManage={capabilities.canManage}
+                    onPersonOpen={openPerson}
+                    onSetupStepStart={startSetupStep}
+                  />
                 </TabsContent>
-              )}
+                <TabsContent value={WORKSPACE_TABS.OWN}>
+                  <CompetenciesPerson
+                    subjectId={user.id}
+                    userId={user.id}
+                    canManage={capabilities.canManage}
+                    canCompare={false}
+                  />
+                </TabsContent>
+                {summary.isVerifier && (
+                  <TabsContent value={WORKSPACE_TABS.REVIEW}>
+                    <CompetenciesReview onSubject={openPerson} />
+                  </TabsContent>
+                )}
+              </LiveCreatorContext.Provider>
               {capabilities.canManage && (
                 <>
                   <TabsContent value={WORKSPACE_TABS.CATALOG}>

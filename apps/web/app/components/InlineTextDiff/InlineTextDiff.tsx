@@ -6,35 +6,42 @@ type InlineTextDiffProps = {
   before?: string | null;
   after?: string | null;
   className?: string;
+  /** A span fits inside headings, buttons and paragraphs. */
+  as?: "p" | "span";
 };
 
-export const InlineTextDiff = ({ before, after, className }: InlineTextDiffProps) => {
+export const InlineTextDiff = ({
+  before,
+  after,
+  className,
+  as: Tag = "p",
+}: InlineTextDiffProps) => {
   const beforeValue = before?.trim() ?? "";
   const afterValue = after?.trim() ?? "";
   const rootClassName = cn("break-words text-sm leading-6 text-neutral-800", className);
 
   if (!beforeValue && !afterValue) return null;
-  if (beforeValue === afterValue) return <p className={rootClassName}>{afterValue}</p>;
+  if (beforeValue === afterValue) return <Tag className={rootClassName}>{afterValue}</Tag>;
 
   if (!beforeValue) {
     return (
-      <p className={rootClassName}>
+      <Tag className={rootClassName}>
         <ins className="rounded-sm bg-success-100 text-success-900 no-underline">{afterValue}</ins>
-      </p>
+      </Tag>
     );
   }
 
   if (!afterValue) {
     return (
-      <p className={rootClassName}>
+      <Tag className={rootClassName}>
         <del className="rounded-sm bg-error-50 text-error-800">{beforeValue}</del>
-      </p>
+      </Tag>
     );
   }
 
   const segments = createInlineDiff(beforeValue, afterValue);
   return (
-    <p className={rootClassName}>
+    <Tag className={rootClassName}>
       {segments.map((segment, index) => {
         const key = `${segment.type}-${index}`;
         switch (segment.type) {
@@ -54,6 +61,6 @@ export const InlineTextDiff = ({ before, after, className }: InlineTextDiffProps
             return <span key={key}>{segment.value}</span>;
         }
       })}
-    </p>
+    </Tag>
   );
 };

@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { getTranslatedApiErrorMessage } from "~/api/utils/getTranslatedApiErrorMessage";
 import { Button } from "~/components/ui/button";
 
+import { CreatorViewProvider } from "./CreatorViewProvider";
 import { LiveCreatorContext } from "./liveCreatorContext";
 import { changedItemId, projectDraft } from "./liveCreatorDraft";
 import { mergeLiveForm } from "./useLiveDraftForm";
@@ -105,13 +106,11 @@ export function CreatorSessionProvider({
     chain.current = task.catch(() => undefined);
     return task;
   }
+  const visibleSnapshot = { ...snapshot, items: visibleItems };
   return (
     <LiveCreatorContext.Provider
       value={{
-        snapshot: {
-          ...snapshot,
-          items: visibleItems,
-        },
+        snapshot: visibleSnapshot,
         editing: pending.length > 0,
         editFailed: Boolean(failed),
         activeItemId,
@@ -129,7 +128,7 @@ export function CreatorSessionProvider({
           </Button>
         </div>
       )}
-      {children}
+      <CreatorViewProvider snapshot={visibleSnapshot}>{children}</CreatorViewProvider>
     </LiveCreatorContext.Provider>
   );
 }

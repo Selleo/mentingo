@@ -60,7 +60,7 @@ export function CompetenciesGettingStarted({
           />
         </div>
       </div>
-      <ol className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <ol className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4 xl:group-has-[[data-creator-panel]]/frame:grid-cols-2">
         {COMPETENCIES_SETUP_STEP_ORDER.map((step, index) => {
           const done = progress[step];
           const isNext = step === nextStep;
@@ -102,7 +102,7 @@ export function CompetenciesGettingStarted({
                 <Button
                   size="sm"
                   variant={isNext ? "primary" : "outline"}
-                  className="self-start"
+                  className="h-auto min-h-9 max-w-full self-start whitespace-normal py-1.5 text-left"
                   disabled={!isNext}
                   onClick={() => onStepStart(step)}
                 >

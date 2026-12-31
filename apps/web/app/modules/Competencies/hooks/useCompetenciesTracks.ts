@@ -7,6 +7,7 @@ import { useCompetencyTracks } from "~/api/queries/useCompetencyTracks";
 import { useDebounce } from "~/hooks/useDebounce";
 import { usePaginationReducer } from "~/hooks/usePaginationReducer";
 import { useLiveCreator } from "~/modules/LiveCreators/liveCreatorContext";
+import { useRevealCreatorItem } from "~/modules/LiveCreators/useRevealCreatorItem";
 
 import { PICKER_PAGE } from "../utils/competenciesPicker.utils";
 
@@ -22,13 +23,22 @@ export function useCompetenciesTracks() {
   const { search, page, perPage } = pagination;
   const debouncedSearch = useDebounce(search.trim());
   const hasCompetencies = Boolean(useCompetencyCatalog(PICKER_PAGE).data?.pagination.totalItems);
-  const query = useCompetencyTracks({
-    page,
-    perPage,
-    search: debouncedSearch || undefined,
-    competencyId: competencyId || undefined,
-  });
+  const query = useCompetencyTracks(
+    {
+      page,
+      perPage,
+      search: debouncedSearch || undefined,
+      competencyId: competencyId || undefined,
+    },
+    true,
+    true,
+  );
   const tracks = query.data?.data ?? [];
+  useRevealCreatorItem("profile", tracks, () => {
+    setSearch("");
+    setCompetencyId("");
+    setPage(1);
+  });
   const requiredIds = [
     ...new Set(
       tracks.flatMap((track) => track.requirements.map(({ competencyId }) => competencyId)),

@@ -12,7 +12,7 @@ import {
   AUTOMATION_STATUSES,
   AUTOMATION_STEP_TYPES,
 } from "@repo/shared";
-import { useState, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { useDeleteAutomation } from "~/api/mutations/automations/useDeleteAutomation";
@@ -25,6 +25,7 @@ import { useLanguageStore } from "~/modules/Dashboard/Settings/Language/Language
 import { CreatorControls } from "~/modules/LiveCreators/CreatorControls";
 import { CreatorEmail } from "~/modules/LiveCreators/CreatorEmail";
 import { projectTemplateOptions } from "~/modules/LiveCreators/creatorTemplateOptions";
+import { useCreatorView } from "~/modules/LiveCreators/creatorViewContext";
 import { useLiveCreator } from "~/modules/LiveCreators/liveCreatorContext";
 import { LiveCreatorEntry } from "~/modules/LiveCreators/LiveCreatorEntry";
 import { useAiCreatorAvailable } from "~/modules/LiveCreators/useAiCreatorAvailable";
@@ -82,6 +83,11 @@ export function AutomationEditor({ automation }: { automation?: AutomationDto })
   const [isArchiveDialogOpen, setIsArchiveDialogOpen] = useState(false);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [openEmailId, setOpenEmailId] = useState<string>();
+  const focusedId = useCreatorView().focus?.id;
+  // The email covers the canvas, so close it when the author asks to see another element.
+  useEffect(() => {
+    if (focusedId) setOpenEmailId((current) => (current === focusedId ? current : undefined));
+  }, [focusedId]);
   const emailOpener = useRef<HTMLButtonElement | null>(null);
   const openEmail = liveSession?.snapshot.items.find(
     (item) =>

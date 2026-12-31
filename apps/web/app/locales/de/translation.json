@@ -104,12 +104,8 @@
   "liveCreator": {
     "replyNeeded": "Die KI wartet auf deine Antwort",
     "noReadinessImpact": "Die Einsatzbereitschaft der aktuellen Mitarbeitenden bleibt unverändert.",
-    "blockedHeading": "Vor dem Anwenden korrigieren",
-    "revise": "Im Chat überarbeiten",
+    "revise": "KI um Korrektur bitten",
     "fixBrief": "Korrigiere den Entwurf anhand dieser Hinweise:",
-    "selectedCount": "{{selected}} von {{total}} ausgewählt",
-    "dependencySkipped": "Erfordert eine übersprungene Änderung.",
-    "changes": "Änderungen",
     "changesSaved": "Änderungen gespeichert",
     "handoffHistory": "Bisheriges Gespräch mit dem KI-Assistenten",
     "mail": {
@@ -123,17 +119,15 @@
     "workspace": {
       "competencies": "Kompetenzassistent",
       "automations": "Automatisierungsassistent",
-      "competenciesWelcome": "Was soll dein Team können?",
-      "automationsWelcome": "Was möchtest du automatisieren?",
-      "competenciesHint": "Beschreibe eine Rolle, eine Fähigkeit oder eine Änderung am Kompetenzkatalog.",
-      "automationsHint": "Beschreibe den Auslöser, die Bedingungen und die gewünschte Aktion.",
-      "competenciesExample": "Erstelle ein Kompetenzprofil für eine neue Teamleitung…",
-      "automationsExample": "Wenn einem Lernenden ein Kurs mit Frist zugewiesen wird…",
       "description": "Erarbeite mit KI einen privaten Entwurf und prüfe vor der Übernahme seine Auswirkungen.",
       "takeControl": "Steuerung übernehmen",
       "openChat": "Gespräch öffnen",
       "turnFailed": "Die Generierung wurde unterbrochen. Dein Entwurf ist verfügbar. Wiederhole die Anfrage oder beschreibe eine Änderung.",
-      "sourcesFailed": "Anhänge konnten nicht geladen werden."
+      "sourcesFailed": "Anhänge konnten nicht geladen werden.",
+      "competenciesWelcome": "Was soll dein Team können?",
+      "competenciesHint": "Beschreibe eine Rolle, eine Fähigkeit oder eine Änderung am Kompetenzkatalog.",
+      "automationsWelcome": "Was möchtest du automatisieren?",
+      "automationsHint": "Beschreibe den Auslöser, die Bedingungen und die gewünschte Aktion."
     },
     "entry": {
       "handoff": {
@@ -149,24 +143,18 @@
     "templateScope": "Geltungsbereich der Vorlage",
     "templateCopy": "Eine Kopie für diese Automatisierung verwenden",
     "templateShared": "Gemeinsam genutzte Vorlage bearbeiten",
-    "draftSaving": "Privater Entwurf wird gespeichert…",
     "draftSaveFailed": "Letzte Änderung konnte nicht gespeichert werden",
-    "applyGuidance": "Prüfe den Entwurf und seine Auswirkungen. Übernimm anschließend die ausgewählten Änderungen.",
+    "applyGuidance": "Prüfe den Entwurf und seine Auswirkungen. Übernimm anschließend die Änderungen.",
     "reconnect": "Verbindung unterbrochen. Der zuletzt empfangene Entwurf wird angezeigt.",
     "confirmShared": "Änderungen an {{name}} für diese Automatisierungen übernehmen: {{automations}}",
-    "field": "Feld",
-    "before": "Aktuell",
-    "after": "Vorgeschlagen",
     "deletionImpact": "Nachweise: {{evidence}} · Verlauf: {{history}} · Anhänge: {{attachments}} · Erfolge: {{achievements}}",
     "open": "KI-Assistent öffnen",
     "prompt": "Änderung beschreiben…",
     "generate": "Generieren",
     "writing": "KI schreibt…",
-    "preview": "Auswirkungen prüfen",
-    "apply": "Auswahl übernehmen",
+    "apply": "Änderungen übernehmen",
     "fileHint": "PDF, DOCX, XLSX, TXT, MD · 8 MB",
     "mapping": "Spaltenzuordnung beschreiben",
-    "conversation": "Unterhaltung",
     "you": "Du",
     "review": "Änderungen prüfen",
     "failed": "Anfrage fehlgeschlagen. Entwurf prüfen und erneut versuchen.",
@@ -179,12 +167,112 @@
     "kind": {
       "category": "Kategorie",
       "competency": "Kompetenz",
-      "profile": "Stellenprofil",
+      "profile": "Kompetenzprofil",
       "settings": "Einstellungen",
       "automation": "Automatisierung",
       "step": "Schritt",
       "emailTemplate": "E-Mail-Vorlage"
-    }
+    },
+    "status": {
+      "new": "Neu",
+      "changed": "Geändert",
+      "removed": "Entfernt",
+      "writing": "KI schreibt"
+    },
+    "ask": {
+      "action": "KI bitten, „{{name}}“ zu ändern",
+      "subject": "Betrifft: {{name}}",
+      "instruction": "Zu „{{name}}“: {{instruction}}",
+      "clear": "Bezug auf dieses Element entfernen",
+      "placeholder": "Sagen Sie der KI, was sie ändern soll…",
+      "send": "Anfrage senden",
+      "ownRequest": "Drücken Sie Enter, um Ihre eigene Anfrage zu senden.",
+      "actions": {
+        "shorten": "Kürzer formulieren",
+        "friendly": "Freundlicher formulieren",
+        "formal": "Formeller formulieren",
+        "subjectLine": "Einen besseren Betreff vorschlagen",
+        "proofread": "Rechtschreibung und Grammatik korrigieren",
+        "explain": "Erklären, was das macht",
+        "improve": "Eine Verbesserung vorschlagen",
+        "rename": "Einen klareren Namen vorschlagen",
+        "describe": "Eine kurze Beschreibung schreiben",
+        "observable": "Bedingungen leichter beobachtbar machen",
+        "addLevel": "Eine höhere Stufe hinzufügen",
+        "addCompetencies": "Fehlende Kompetenzen vorschlagen",
+        "checkLevels": "Die geforderten Stufen prüfen"
+      }
+    },
+    "progress": {
+      "follow": "KI folgen"
+    },
+    "starters": {
+      "title": "Mit einem Beispiel beginnen",
+      "automations": {
+        "create": {
+          "first": "Wenn Lernende einem Kurs zugewiesen werden, sende ihnen eine kurze Begrüßungsmail mit einem Link.",
+          "second": "Wenn ein Zertifikat bald abläuft, erinnere die Person an die Erneuerung.",
+          "third": "Wenn Lernende 14 Tage inaktiv sind, sende eine freundliche Erinnerung."
+        },
+        "edit": {
+          "first": "Mach die E-Mail kürzer und freundlicher.",
+          "second": "Schlage einen klareren Betreff vor.",
+          "third": "Erkläre, was diese Automatisierung macht und was sich verbessern lässt."
+        }
+      },
+      "competencies": {
+        "create": {
+          "first": "Erstelle ein Kompetenzprofil für eine neue Teamleitung.",
+          "second": "Erstelle ein Profil für Staplerfahrer, das Sicherheitsnachweise verlangt.",
+          "third": "Schlage Kompetenzen für den Kundenservice vor und ordne sie Kategorien zu."
+        },
+        "edit": {
+          "first": "Füge eine höhere Stufe mit klaren Bedingungen hinzu.",
+          "second": "Formuliere die Bedingungen so um, dass sie beobachtbares Verhalten beschreiben.",
+          "third": "Kürze die Beschreibungen und verwende einfachere Sprache."
+        }
+      }
+    },
+    "reviewing": {
+      "placement": "Position im Ablauf",
+      "otherSettings": "Weitere Einstellungen",
+      "detailsChanged": "Die Einstellungen dieses Elements wurden geändert.",
+      "confirmTitle": "Deine Bestätigung ist nötig",
+      "anotherItem": "Ein anderes Element",
+      "unknownIssue": "Etwas in diesem Entwurf muss korrigiert werden.",
+      "selectedPerson": "die ausgewählte Person",
+      "applying": "Änderungen werden übernommen…",
+      "applyNote": {
+        "newAutomation": "Die Automatisierung wird ausgeschaltet erstellt. Du schaltest sie ein, wenn du bereit bist.",
+        "automations": "Ist diese Automatisierung eingeschaltet, gelten die Änderungen sofort nach dem Übernehmen.",
+        "competencies": "Die Änderungen gelten sofort in deiner gesamten Organisation."
+      },
+      "verdict": {
+        "checking": "Änderungen werden geprüft…",
+        "failed": "Die Änderungen konnten nicht geprüft werden",
+        "failedDescription": "Dein Entwurf ist sicher, und es wurde nichts übernommen.",
+        "ready": "Die Änderungen können übernommen werden",
+        "blocked": "Vor dem Übernehmen beheben"
+      },
+      "missingConfirmations_one": "{{count}} Bestätigung fehlt noch.",
+      "missingConfirmations_other": "{{count}} Bestätigungen fehlen noch.",
+      "itemBlocked": "„{{name}}“ kann so nicht gespeichert werden. Das Element wurde inzwischen geändert oder entfernt, oder es wartet auf eine Bestätigung. Bitten Sie die KI, es aus dem Entwurf zu nehmen, und wenden Sie dann die übrigen Änderungen an."
+    },
+    "bar": {
+      "previous": "Vorherige Änderung",
+      "next": "Nächste Änderung",
+      "apply": "Übernehmen",
+      "count_one": "{{count}} Änderung",
+      "count_other": "{{count}} Änderungen",
+      "position": "{{current}} von {{total}}",
+      "writing": "Schreibt: {{name}}",
+      "hideConversation": "Unterhaltung ausblenden",
+      "close": "KI schließen. Dein Entwurf bleibt erhalten."
+    },
+    "changes": {
+      "showAll": "Alle {{count}} anzeigen"
+    },
+    "answer": "Antwort schreiben…"
   },
   "courseRepetition": {
     "lessonProgress": "Wiederholung: {{completed}} von {{total}} Lektionen",
@@ -8662,7 +8750,8 @@
     "card": {
       "when": "Wenn",
       "then": "Dann",
-      "active": "{{name}}: aktiv"
+      "active": "{{name}}: aktiv",
+      "if": "Falls"
     }
   },
   "automationBuilder": {

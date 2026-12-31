@@ -2,6 +2,7 @@ import { keepPreviousData, useQuery } from "@tanstack/react-query";
 
 import { projectCatalogPage, projectCompetencyDraft } from "~/modules/LiveCreators/competencyDraft";
 import { useLiveCreator } from "~/modules/LiveCreators/liveCreatorContext";
+import { useSavedCompetencyConfiguration } from "~/modules/LiveCreators/useCreatorOriginals";
 
 import { ApiClient } from "../api-client";
 
@@ -10,8 +11,14 @@ export function useCompetencyCatalog(
     Parameters<typeof ApiClient.api.competenciesControllerGetCompetencyCatalog>[0]
   >,
   enabled = true,
+  /** Shows every change of an open AI draft, also from other pages and including removed records. */
+  showsAllChanges = false,
 ) {
   const session = useLiveCreator();
+  const changed = useSavedCompetencyConfiguration(
+    showsAllChanges && session ? session.snapshot.items : [],
+  ).data;
+  const saved = showsAllChanges ? (changed?.competencies ?? []) : undefined;
   return useQuery({
     queryKey: ["competencies", "catalog", query],
     queryFn: async () =>
@@ -27,6 +34,7 @@ export function useCompetencyCatalog(
             (row) =>
               (!query.categoryId || row.categoryId === query.categoryId) &&
               (query.archived === undefined || row.archived === (query.archived === "true")),
+            saved,
           );
           return {
             ...page,

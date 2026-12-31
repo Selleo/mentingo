@@ -6,7 +6,7 @@ import {
   projectCatalogPage,
   projectCompetencyDraft,
 } from "./competencyDraft";
-import { excludedOperations, replayCreatorEvents } from "./liveCreatorDraft";
+import { operationsToApply, replayCreatorEvents } from "./liveCreatorDraft";
 import { mergeLiveForm } from "./useLiveDraftForm";
 
 import type { LiveCreatorItem, LiveCreatorSnapshot } from "./liveCreator.types";
@@ -125,14 +125,13 @@ describe("live draft projection", () => {
     });
   });
 
-  it("removes dependent operations transitively and retains unrelated changes", () => {
-    const list = [
-      capability("cat"),
-      { ...capability("skill"), dependencies: ["cat"] },
-      { ...capability("job"), dependencies: ["skill"] },
-      capability("unrelated"),
-    ];
-    expect([...excludedOperations(list, ["cat"])]).toEqual(["cat", "skill", "job"]);
+  it("applies a restored element only when a change is built on it", () => {
+    const restored = capability("restored");
+    const other = capability("other");
+    const profile = { ...capability("job"), dependencies: ["restored", "saved-elsewhere"] };
+    const items = [restored, other, profile];
+    expect(operationsToApply([profile], items)).toEqual(["job", "restored"]);
+    expect(operationsToApply([other], items)).toEqual(["other"]);
   });
 
   it("removes a new item privately and refuses person-level commands", () => {

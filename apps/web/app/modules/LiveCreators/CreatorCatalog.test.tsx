@@ -1,7 +1,9 @@
-import { render, screen } from "@testing-library/react";
+import { screen } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
 import { expect, it, vi } from "vitest";
 
 import { CompetencyCatalogCard } from "~/modules/Competencies/components/CompetencyCatalogCard";
+import { renderWith } from "~/utils/testUtils";
 
 import { projectCompetencyDraft } from "./competencyDraft";
 import { CreatorSessionProvider } from "./CreatorSessionProvider";
@@ -33,11 +35,13 @@ it("keeps the selected native catalog row focused while two new draft rows appea
   };
   const submit = vi.fn();
   const view = (state: LiveCreatorSnapshot) => (
-    <CreatorSessionProvider snapshot={state} submitEdit={submit}>
-      <Catalog />
-    </CreatorSessionProvider>
+    <MemoryRouter>
+      <CreatorSessionProvider snapshot={state} submitEdit={submit}>
+        <Catalog />
+      </CreatorSessionProvider>
+    </MemoryRouter>
   );
-  const { rerender } = render(view(snapshot));
+  const { rerender } = renderWith({ withQuery: true }).render(view(snapshot));
   const first = screen.getByRole("button", { name: "First competency" });
   first.focus();
   rerender(

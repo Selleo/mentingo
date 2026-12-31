@@ -1,11 +1,14 @@
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { useState } from "react";
 import { BrowserRouter, MemoryRouter } from "react-router-dom";
-import { expect, it, vi } from "vitest";
+import { beforeEach, expect, it, vi } from "vitest";
 
 import { renderWith } from "~/utils/testUtils";
 
+import { CreatorAskButton } from "./CreatorAskButton";
 import { CreatorControls } from "./CreatorControls";
+import { CreatorViewContext } from "./creatorViewContext";
+import { CreatorViewProvider } from "./CreatorViewProvider";
 import { LiveCreatorContext } from "./liveCreatorContext";
 
 import type { LiveCreatorSnapshot } from "./liveCreator.types";
@@ -17,12 +20,20 @@ vi.mock("~/api/mutations/liveCreators/useCreatorCommand", () => ({
 vi.mock("~/api/queries/liveCreators/useCreatorSources", () => ({
   useCreatorSources: () => ({ data: [], isPending: false, isError: false }),
 }));
+const turnChanges = vi.hoisted(() => vi.fn());
+vi.mock("~/api/queries/liveCreators/useCreatorTurnChanges", () => ({
+  useCreatorTurnChanges: turnChanges,
+}));
 vi.mock("~/api/queries/useCompetencyOptions", () => ({
   useCompetencyOptions: () => ({ data: undefined }),
 }));
 vi.mock("~/api/queries", () => ({
   useCurrentUserSuspense: () => ({ data: { firstName: "Test", lastName: "User" } }),
 }));
+
+beforeEach(() => {
+  turnChanges.mockReturnValue({ data: undefined, isError: false });
+});
 
 const initial: LiveCreatorSnapshot = {
   sessionId: "session",
@@ -38,9 +49,11 @@ const initial: LiveCreatorSnapshot = {
 function Harness({
   start = initial,
   handoff = false,
+  entry,
 }: {
   start?: LiveCreatorSnapshot;
   handoff?: boolean;
+  entry?: { firstRequest: { about: { id: string; label: string }; text: string } };
 }) {
   const [snapshot, setSnapshot] = useState(start);
   send.mockImplementation((input, callbacks) => {
@@ -54,49 +67,37 @@ function Harness({
       });
     if (input.type === "stop")
       setSnapshot({ ...snapshot, revision: 2, sequence: 2, status: "idle" });
-    callbacks.onSuccess();
+    callbacks.onSuccess?.();
   });
   const Router = handoff ? BrowserRouter : MemoryRouter;
+  const routerProps = handoff ? {} : { initialEntries: [{ pathname: "/", state: entry }] };
   return (
-    <Router>
+    <Router {...routerProps}>
       <LiveCreatorContext.Provider
         value={{ snapshot, edit: vi.fn(), editing: false, editFailed: false }}
       >
-        <CreatorControls />
+        <CreatorViewProvider snapshot={snapshot}>
+          <CreatorControls />
+        </CreatorViewProvider>
       </LiveCreatorContext.Provider>
     </Router>
   );
 }
 
-it("minimizes the course conversation after sending, preserves typed follow-up and hands control back to the native editor", async () => {
+it("keeps one place to write while AI works, and stopping leaves the typed follow-up alone", async () => {
   renderWith({ withQuery: true }).render(<Harness />);
-  expect(await screen.findByTestId("live-creator-prompt")).toHaveValue(initial.brief);
-  expect(screen.queryByText("Private draft saved")).not.toBeInTheDocument();
+  const composer = await screen.findByTestId("live-creator-prompt");
+  expect(composer).toHaveValue(initial.brief);
   fireEvent.click(screen.getByTestId("live-creator-send"));
-  const dock = await screen.findByTestId("live-creator-dock");
-  fireEvent.change(within(dock).getByTestId("live-creator-dock-prompt"), {
-    target: { value: "A draft from the small composer" },
-  });
-  expect(within(dock).getByTestId("live-creator-dock-send")).toHaveAccessibleName("Stop");
-  fireEvent.click(await within(dock).findByRole("button", { name: "Open creator conversation" }));
+  await waitFor(() => expect(composer).toHaveValue(""));
+  fireEvent.change(composer, { target: { value: "A follow-up I am drafting" } });
   expect(screen.getByText(initial.brief)).toBeVisible();
-  expect(screen.getByTestId("live-creator-prompt")).toHaveValue("A draft from the small composer");
-  fireEvent.change(screen.getByTestId("live-creator-prompt"), {
-    target: { value: "A follow-up I am drafting" },
-  });
   fireEvent.click(screen.getByRole("button", { name: "Stop" }));
-  await waitFor(() =>
-    expect(send).toHaveBeenLastCalledWith(
-      expect.objectContaining({ type: "stop", expectedRevision: 1 }),
-      expect.any(Object),
-    ),
+  expect(send).toHaveBeenLastCalledWith(
+    expect.objectContaining({ type: "stop", expectedRevision: 1 }),
+    expect.any(Object),
   );
-  fireEvent.click(
-    await within(screen.getByTestId("live-creator-dock")).findByRole("button", {
-      name: "Open creator conversation",
-    }),
-  );
-  expect(screen.getByTestId("live-creator-prompt")).toHaveValue("A follow-up I am drafting");
+  expect(composer).toHaveValue("A follow-up I am drafting");
 });
 it("enables public research without separate inputs and sends the inline link in the prompt", async () => {
   renderWith({ withQuery: true }).render(<Harness />);
@@ -165,7 +166,6 @@ it("restores the original assistant exchange before private automation edits wit
       start={{ ...start, turns: [{ id: "edit", role: "user", text: "Use a shorter subject" }] }}
     />,
   );
-  fireEvent.click(await screen.findByRole("button", { name: "Open creator conversation" }));
   expect(await screen.findByTestId("creator-handoff-history")).toBeVisible();
   expect(screen.getByText("Use a shorter subject")).toBeVisible();
 });
@@ -174,8 +174,7 @@ it("keeps a direct creator entry free of assistant history", async () => {
   renderWith({ withQuery: true }).render(<Harness />);
   expect(await screen.findByTestId("live-creator-prompt")).toBeVisible();
   expect(screen.queryByTestId("creator-handoff-history")).toBeNull();
-  expect(screen.queryByRole("tab")).toBeNull();
-  expect(screen.queryByRole("button", { name: /^Changes/ })).toBeNull();
+  expect(screen.queryByTestId("live-creator-review-actions")).toBeNull();
 });
 
 it("consumes attachment focus on the first handoff and preserves the other route state and prompt", async () => {
@@ -200,7 +199,7 @@ it.each([
   { kind: "question", text: "Which supported condition should I use?" },
   { kind: "message", text: "Your workflow draft is ready." },
 ] as const)(
-  "reopens the minimized conversation for a new $kind and preserves typed text",
+  "shows a new $kind in the conversation and preserves typed text",
   async ({ kind, text }) => {
     function IncomingReply() {
       const [snapshot, setSnapshot] = useState<LiveCreatorSnapshot>({
@@ -232,52 +231,230 @@ it.each([
           <LiveCreatorContext.Provider
             value={{ snapshot, edit: vi.fn(), editing: false, editFailed: false }}
           >
-            <CreatorControls />
+            <CreatorViewProvider snapshot={snapshot}>
+              <CreatorControls />
+            </CreatorViewProvider>
           </LiveCreatorContext.Provider>
         </MemoryRouter>
       );
     }
     renderWith({ withQuery: true }).render(<IncomingReply />);
-    fireEvent.change(await screen.findByTestId("live-creator-dock-prompt"), {
+    fireEvent.change(await screen.findByTestId("live-creator-prompt"), {
       target: { value: "Keep my answer" },
     });
     fireEvent.click(screen.getByText("Receive reply"));
     expect(await screen.findByText(text)).toBeVisible();
     expect(screen.getByTestId("live-creator-prompt")).toHaveValue("Keep my answer");
-    expect(screen.queryByTestId("live-creator-dock")).toBeNull();
   },
 );
-it("keeps an existing answer minimized when the author types in the dock", async () => {
-  renderWith({ withQuery: true }).render(
-    <Harness
-      start={{
-        ...initial,
-        turns: [{ id: "previous", role: "assistant", text: "The draft is ready." }],
-      }}
-    />,
-  );
-  const composer = await screen.findByTestId("live-creator-dock-prompt");
-  fireEvent.change(composer, { target: { value: "One more change" } });
-  expect(composer).toHaveValue("One more change");
-  expect(screen.queryByTestId("live-creator-conversation")).toBeNull();
+it("puts the conversation away and brings it back with the text the author typed", async () => {
+  renderWith({ withQuery: true }).render(<Harness start={conversation} />);
+  fireEvent.change(await screen.findByTestId("live-creator-prompt"), {
+    target: { value: "One more change" },
+  });
+  fireEvent.click(screen.getByRole("button", { name: "Hide the conversation" }));
+  fireEvent.click(screen.getByRole("button", { name: "Open creator conversation" }));
+  expect(screen.queryByRole("button", { name: "Open creator conversation" })).toBeNull();
+  expect(screen.getByTestId("live-creator-prompt")).toHaveValue("One more change");
 });
 
-it("opens a pending question on resume", async () => {
+it("fills the composer from an example without sending it", async () => {
+  renderWith({ withQuery: true }).render(<Harness start={{ ...initial, brief: "" }} />);
+  const example = "Create a competency profile for a new team lead.";
+  send.mockClear();
+  fireEvent.click(await screen.findByRole("button", { name: example }));
+  expect(screen.getByTestId("live-creator-prompt")).toHaveValue(example);
+  expect(send).not.toHaveBeenCalled();
+});
+
+it("sends an instruction about the element the author chose in the draft", async () => {
+  const items: LiveCreatorSnapshot["items"] = [
+    { id: "lead", kind: "profile", value: { name: "Team lead" } },
+  ];
+  function Draft() {
+    const snapshot = { ...initial, brief: "", items };
+    return (
+      <MemoryRouter>
+        <LiveCreatorContext.Provider
+          value={{ snapshot, edit: vi.fn(), editing: false, editFailed: false }}
+        >
+          <CreatorViewProvider snapshot={snapshot}>
+            <CreatorControls />
+            <CreatorAskButton id="lead" label="Team lead" />
+          </CreatorViewProvider>
+        </LiveCreatorContext.Provider>
+      </MemoryRouter>
+    );
+  }
+  send.mockReset();
+  renderWith({ withQuery: true }).render(<Draft />);
+  fireEvent.click(await screen.findByRole("button", { name: "Ask AI to change “Team lead”" }));
+  fireEvent.click(await screen.findByText("Suggest missing competencies"));
+  expect(send).toHaveBeenLastCalledWith(
+    expect.objectContaining({ text: "About “Team lead”: Suggest missing competencies" }),
+    expect.any(Object),
+  );
+});
+
+it("keeps a request made on an element when it cannot be sent, next to the author's own text", async () => {
+  const snapshot = {
+    ...initial,
+    brief: "",
+    items: [{ id: "lead", kind: "profile" as const, value: { name: "Team lead" } }],
+  };
+  send.mockReset();
+  send.mockImplementation((_input, callbacks) => callbacks.onError(new Error("offline")));
+  renderWith({ withQuery: true }).render(
+    <MemoryRouter>
+      <LiveCreatorContext.Provider
+        value={{ snapshot, edit: vi.fn(), editing: false, editFailed: false }}
+      >
+        <CreatorViewProvider snapshot={snapshot}>
+          <CreatorControls />
+          <CreatorAskButton id="lead" label="Team lead" />
+        </CreatorViewProvider>
+      </LiveCreatorContext.Provider>
+    </MemoryRouter>,
+  );
+  const composer = await screen.findByTestId("live-creator-prompt");
+  fireEvent.change(composer, { target: { value: "My notes" } });
+  fireEvent.click(screen.getByRole("button", { name: "Ask AI to change “Team lead”" }));
+  const menu = within(await screen.findByTestId("live-creator-ask-menu"));
+  fireEvent.change(menu.getByRole("combobox"), { target: { value: "Add mentoring" } });
+  fireEvent.click(menu.getByRole("button", { name: "Send request" }));
+  expect(composer).toHaveValue("My notes\n\nAdd mentoring");
+  expect(screen.getByText("About: Team lead")).toBeVisible();
+});
+
+it("lists what AI changed under its answer, marking the element it is writing", async () => {
+  const items = Array.from({ length: 8 }, (_, index) => ({
+    id: `item-${index}`,
+    kind: "competency" as const,
+    value: { name: `Skill ${index}` },
+  }));
+  turnChanges.mockReturnValue({ data: { turns: [items.map(({ id }) => id)] }, isError: false });
   renderWith({ withQuery: true }).render(
     <Harness
       start={{
         ...initial,
-        turns: [
-          {
-            id: "asked",
-            role: "assistant",
-            kind: "question",
-            text: "Which supported condition should I use?",
-          },
-        ],
+        status: "generating",
+        items,
+        activeField: { itemId: "item-7", path: ["name"] },
+        turns: [{ id: "sent", role: "user", text: "Add skills" }],
       }}
     />,
   );
-  expect(await screen.findByText("Which supported condition should I use?")).toBeVisible();
-  expect(screen.queryByTestId("live-creator-dock")).toBeNull();
+  const list = within(await screen.findByTestId("live-creator-change-list"));
+  expect(list.getByText("Skill 7").closest("button")).toHaveTextContent("AI is writing");
+  expect(list.queryByText("Skill 6")).toBeNull();
+  fireEvent.click(list.getByRole("button", { name: "Show all 8" }));
+  expect(list.getByText("Skill 6")).toBeVisible();
+  fireEvent.click(list.getByText("Skill 6"));
+  // On small screens the conversation gives way to the element the author asked to see.
+  expect(screen.getByRole("button", { name: "Open creator conversation" })).toBeVisible();
+});
+
+const conversation: LiveCreatorSnapshot = {
+  ...initial,
+  items: [
+    { id: "lead", kind: "profile", value: { name: "Team Lead" } },
+    { id: "talks", kind: "competency", value: { name: "Negotiation" } },
+  ],
+  turns: [
+    { id: "first", role: "user", text: "Create a lead profile" },
+    { id: "created", role: "assistant", text: "Profile created." },
+    { id: "second", role: "user", text: "Edit something" },
+    { id: "asked", role: "assistant", kind: "question", text: "What should change?" },
+    { id: "third", role: "user", text: "Rename it" },
+    { id: "renamed", role: "assistant", text: "Renamed." },
+  ],
+};
+
+it("keeps changes under the reply that made them", async () => {
+  turnChanges.mockReturnValue({
+    data: { turns: [["lead", "talks"], [], ["lead"]] },
+    isError: false,
+  });
+  renderWith({ withQuery: true }).render(<Harness start={conversation} />);
+  const [created, renamed, ...others] = await screen.findAllByTestId("live-creator-change-list");
+  expect(others).toHaveLength(0);
+  const isBefore = (first: HTMLElement, second: HTMLElement) =>
+    Boolean(first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING);
+  expect(isBefore(created, screen.getByText("Edit something"))).toBe(true);
+  expect(isBefore(screen.getByText("Renamed."), renamed)).toBe(true);
+  expect(within(created).getByText("Team Lead").closest("button")).toHaveTextContent("New");
+  expect(within(renamed).getByText("Team Lead").closest("button")).toHaveTextContent("Changed");
+});
+
+it("still lists the draft once when its history cannot be read", async () => {
+  turnChanges.mockReturnValue({ data: undefined, isError: true });
+  renderWith({ withQuery: true }).render(<Harness start={conversation} />);
+  expect(await screen.findAllByTestId("live-creator-change-list")).toHaveLength(1);
+});
+
+it("leads to what AI just changed when the request is done", async () => {
+  function Finishing() {
+    const [snapshot, setSnapshot] = useState<LiveCreatorSnapshot>({
+      ...conversation,
+      status: "generating",
+    });
+    const [lead, talks] = conversation.items;
+    return (
+      <MemoryRouter>
+        <button
+          onClick={() =>
+            setSnapshot({
+              ...conversation,
+              sequence: 1,
+              items: [lead, { ...talks, value: { name: "Talks" } }],
+            })
+          }
+        >
+          Finish
+        </button>
+        <LiveCreatorContext.Provider
+          value={{ snapshot, edit: vi.fn(), editing: false, editFailed: false }}
+        >
+          <CreatorViewProvider snapshot={snapshot}>
+            <CreatorControls />
+            <CreatorViewContext.Consumer>
+              {({ currentId }) => <output>{currentId}</output>}
+            </CreatorViewContext.Consumer>
+          </CreatorViewProvider>
+        </LiveCreatorContext.Provider>
+      </MemoryRouter>
+    );
+  }
+  const { container } = renderWith({ withQuery: true }).render(<Finishing />);
+  fireEvent.click(screen.getByText("Finish"));
+  await waitFor(() => expect(container.querySelector("output")).toHaveTextContent("talks"));
+});
+
+it("asks for an answer in the field and mentions the question only while the panel is hidden", async () => {
+  const start = {
+    ...conversation,
+    turns: [
+      { id: "ask", role: "user" as const, text: "Edit something" },
+      { id: "question", role: "assistant" as const, kind: "question" as const, text: "Which one?" },
+    ],
+  };
+  renderWith({ withQuery: true }).render(<Harness start={start} />);
+  const field = await screen.findByTestId("live-creator-prompt");
+  expect(field).toHaveAttribute("placeholder", "Write your answer…");
+  fireEvent.focus(field);
+  expect(field).toHaveAttribute("placeholder", "Write your answer…");
+  expect(screen.queryByText("AI is waiting for your reply")).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: "Hide the conversation" }));
+  expect(screen.getByText("AI is waiting for your reply")).toBeVisible();
+});
+
+it("sends the request that opened the conversation once, about the element it was made on", async () => {
+  const entry = { firstRequest: { about: { id: "talks", label: "Negotiation" }, text: "Shorten" } };
+  send.mockClear();
+  renderWith({ withQuery: true }).render(
+    <Harness start={{ ...initial, brief: "" }} entry={entry} />,
+  );
+  expect(await screen.findByText("About “Negotiation”: Shorten")).toBeVisible();
+  expect(send).toHaveBeenCalledTimes(1);
+  expect(screen.getByTestId("live-creator-prompt")).toHaveValue("");
 });
